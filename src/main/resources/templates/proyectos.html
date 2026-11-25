@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Proyectos | ConstructoraSys</title>
+    <link rel="stylesheet" th:href="@{/proyectos.css}">
+</head>
+<body>
+<header><div class="contenedor">ConstructoraSys</div></header>
+<main class="contenedor">
+    <h1>Proyectos de obra</h1>
+    <p class="mensaje" role="status" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <section>
+        <h2>Registrar proyecto</h2>
+        <form method="post" th:action="@{/proyectos}" th:object="${formulario}">
+            <label for="nombre">Nombre de la obra</label>
+            <div class="campo">
+                <input id="nombre" type="text" th:field="*{nombre}" maxlength="150" required
+                       th:attr="aria-invalid=${#fields.hasErrors('nombre')},aria-describedby=${#fields.hasErrors('nombre') ? 'error-nombre' : null}">
+                <button type="submit">Guardar proyecto</button>
+            </div>
+            <p id="error-nombre" class="error" role="alert" th:if="${#fields.hasErrors('nombre')}"
+               th:errors="*{nombre}"></p>
+        </form>
+    </section>
+    <section>
+        <h2>Listado de proyectos</h2>
+        <p th:if="${proyectos.isEmpty()}">Todavía no hay proyectos registrados.</p>
+        <table th:unless="${proyectos.isEmpty()}">
+            <thead><tr><th scope="col">ID</th><th scope="col">Obra</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="proyecto : ${proyectos}">
+                <td th:text="${proyecto.id}"></td>
+                <td th:text="${proyecto.nombre}"></td>
+                <td th:text="${proyecto.estado == 'PLANIFICADO' ? 'Planificado' : proyecto.estado}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+:root {
+    font-family: system-ui, sans-serif;
+    color: #193132;
+    background: #eff4f3;
+}
+body { margin: 0; }
+.contenedor { max-width: 58rem; margin: auto; padding: 0 1.25rem; }
+header { padding: 1.25rem 0; background: #133b3a; color: #fff; font-weight: 750; }
+h1 { margin: 2rem 0 1.25rem; font-size: clamp(2rem, 5vw, 3rem); }
+h2 { margin-top: 0; font-size: 1.2rem; }
+section { background: #fff; border: 1px solid #cddbd8; border-radius: 1rem; padding: 1.25rem; margin-bottom: 1rem; }
+label { display: block; margin-bottom: .5rem; font-weight: 650; }
+.campo { display: flex; gap: .75rem; flex-wrap: wrap; }
+input, button { font: inherit; padding: .65rem .85rem; border-radius: .5rem; }
+input { flex: 1 1 15rem; min-width: 0; border: 1px solid #597574; }
+button { border: 1px solid #145651; background: #145651; color: white; cursor: pointer; font-weight: 650; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: .65rem; border-bottom: 1px solid #dce6e4; overflow-wrap: anywhere; }
+.error { color: #9d2424; }
+.mensaje { background: #d7eee6; padding: .75rem 1rem; border-radius: .5rem; }
