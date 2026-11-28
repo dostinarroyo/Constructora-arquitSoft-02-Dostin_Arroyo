@@ -1,0 +1,13 @@
+{
+  "name": "constructorasys-sprint-2",
+  "private": true,
+  "scripts": {
+    "test": "jest --runInBand --coverage",
+    "test:e2e:proyectos": "node pruebas/e2e/proyectos.cjs",
+    "test:e2e:actividades": "node pruebas/e2e/actividades.cjs"
+  },
+  "devDependencies": {
+    "jest": "29.7.0",
+    "playwright-core": "1.56.1"
+  }
+}
