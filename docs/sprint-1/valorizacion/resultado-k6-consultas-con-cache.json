@@ -1,0 +1,722 @@
+{
+    "metrics": {
+        "http_req_duration": {
+            "avg": 1.9311112203585863,
+            "min": 0,
+            "med": 1.333,
+            "max": 46.9036,
+            "p(90)": 3.5487,
+            "p(95)": 5.0004
+        },
+        "http_req_failed{scenario:lectura_10}": {
+            "passes": 0,
+            "fails": 100,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 1729,
+            "rate": 50.30600672545048
+        },
+        "checks{scenario:lectura_50}": {
+            "passes": 500,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "checks": {
+            "passes": 1600,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "vus": {
+            "min": 0,
+            "max": 100,
+            "value": 100
+        },
+        "http_req_waiting": {
+            "p(95)": 4.8025,
+            "avg": 1.7339478889531479,
+            "min": 0,
+            "med": 1.126,
+            "max": 45.7101,
+            "p(90)": 3.2962
+        },
+        "iteration_duration": {
+            "avg": 1002.9784576874985,
+            "min": 1000.0104,
+            "med": 1002.241,
+            "max": 1018.871,
+            "p(90)": 1005.75712,
+            "p(95)": 1008.354005
+        },
+        "http_req_duration{scenario:lectura_100}": {
+            "min": 0,
+            "med": 1.08015,
+            "max": 9.0004,
+            "p(90)": 3.999,
+            "p(95)": 5.0004,
+            "avg": 1.75138760000001,
+            "thresholds": {
+                "p(95)<=3000": false
+            }
+        },
+        "http_req_receiving": {
+            "p(95)": 0.9477199999999998,
+            "avg": 0.15025297860034686,
+            "min": 0,
+            "med": 0,
+            "max": 5.6737,
+            "p(90)": 0.5818800000000002
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 1729,
+            "value": 0
+        },
+        "http_req_failed{scenario:lectura_50}": {
+            "passes": 0,
+            "fails": 500,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "rate": 17387.082676141414,
+            "count": 597588
+        },
+        "http_req_duration{scenario:lectura_10}": {
+            "avg": 3.388103000000001,
+            "min": 1.0559,
+            "med": 1.7982,
+            "max": 17.569,
+            "p(90)": 4.385170000000125,
+            "p(95)": 17.569,
+            "thresholds": {
+                "p(95)<=3000": false
+            }
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "avg": 0.09008045112781955,
+            "min": 0,
+            "med": 0,
+            "max": 8.6068,
+            "p(90)": 0
+        },
+        "http_req_duration{scenario:lectura_50}": {
+            "med": 1.2646,
+            "max": 10.8734,
+            "p(90)": 3.2962,
+            "p(95)": 4.5376,
+            "avg": 1.8453111999999972,
+            "min": 0,
+            "thresholds": {
+                "p(95)<=3000": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 1.333,
+            "max": 46.9036,
+            "p(90)": 3.5487,
+            "p(95)": 5.0004,
+            "avg": 1.9311112203585863,
+            "min": 0
+        },
+        "http_req_sending": {
+            "max": 5.2246,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.046910352805089636,
+            "min": 0,
+            "med": 0
+        },
+        "iterations": {
+            "count": 1600,
+            "rate": 46.55269563951462
+        },
+        "checks{scenario:lectura_10}": {
+            "passes": 100,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "data_sent": {
+            "count": 185032,
+            "rate": 5383.586487231668
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 100,
+            "max": 100
+        },
+        "http_req_failed{scenario:lectura_100}": {
+            "fails": 1000,
+            "passes": 0,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "checks{scenario:lectura_100}": {
+            "passes": 1000,
+            "fails": 0,
+            "thresholds": {
+                "rate==1": false
+            },
+            "value": 1
+        },
+        "http_req_blocked": {
+            "p(90)": 0,
+            "p(95)": 0.5356599999999992,
+            "avg": 0.10036737998843262,
+            "min": 0,
+            "med": 0,
+            "max": 8.6068
+        }
+    },
+    "setup_data": [
+        {
+            "id": 1,
+            "total": "25"
+        },
+        {
+            "id": 2,
+            "total": "50"
+        },
+        {
+            "id": 3,
+            "total": "75"
+        },
+        {
+            "id": 4,
+            "total": "100"
+        },
+        {
+            "total": "125",
+            "id": 5
+        },
+        {
+            "id": 6,
+            "total": "150"
+        },
+        {
+            "id": 7,
+            "total": "175"
+        },
+        {
+            "id": 8,
+            "total": "200"
+        },
+        {
+            "total": "225",
+            "id": 9
+        },
+        {
+            "id": 10,
+            "total": "250"
+        },
+        {
+            "total": "275",
+            "id": 11
+        },
+        {
+            "id": 12,
+            "total": "300"
+        },
+        {
+            "id": 13,
+            "total": "325"
+        },
+        {
+            "id": 14,
+            "total": "350"
+        },
+        {
+            "id": 15,
+            "total": "375"
+        },
+        {
+            "id": 16,
+            "total": "400"
+        },
+        {
+            "id": 17,
+            "total": "425"
+        },
+        {
+            "id": 18,
+            "total": "450"
+        },
+        {
+            "id": 19,
+            "total": "475"
+        },
+        {
+            "id": 20,
+            "total": "500"
+        },
+        {
+            "id": 21,
+            "total": "525"
+        },
+        {
+            "id": 22,
+            "total": "550"
+        },
+        {
+            "id": 23,
+            "total": "575"
+        },
+        {
+            "id": 24,
+            "total": "600"
+        },
+        {
+            "id": 25,
+            "total": "625"
+        },
+        {
+            "total": "650",
+            "id": 26
+        },
+        {
+            "id": 27,
+            "total": "675"
+        },
+        {
+            "id": 28,
+            "total": "700"
+        },
+        {
+            "id": 29,
+            "total": "725"
+        },
+        {
+            "id": 30,
+            "total": "750"
+        },
+        {
+            "id": 31,
+            "total": "775"
+        },
+        {
+            "id": 32,
+            "total": "800"
+        },
+        {
+            "id": 33,
+            "total": "825"
+        },
+        {
+            "id": 34,
+            "total": "850"
+        },
+        {
+            "id": 35,
+            "total": "875"
+        },
+        {
+            "id": 36,
+            "total": "900"
+        },
+        {
+            "id": 37,
+            "total": "925"
+        },
+        {
+            "id": 38,
+            "total": "950"
+        },
+        {
+            "id": 39,
+            "total": "975"
+        },
+        {
+            "id": 40,
+            "total": "1000"
+        },
+        {
+            "id": 41,
+            "total": "1025"
+        },
+        {
+            "id": 42,
+            "total": "1050"
+        },
+        {
+            "id": 43,
+            "total": "1075"
+        },
+        {
+            "id": 44,
+            "total": "1100"
+        },
+        {
+            "id": 45,
+            "total": "1125"
+        },
+        {
+            "total": "1150",
+            "id": 46
+        },
+        {
+            "id": 47,
+            "total": "1175"
+        },
+        {
+            "id": 48,
+            "total": "1200"
+        },
+        {
+            "id": 49,
+            "total": "1225"
+        },
+        {
+            "id": 50,
+            "total": "1250"
+        },
+        {
+            "id": 51,
+            "total": "1275"
+        },
+        {
+            "id": 52,
+            "total": "1300"
+        },
+        {
+            "id": 53,
+            "total": "1325"
+        },
+        {
+            "total": "1350",
+            "id": 54
+        },
+        {
+            "id": 55,
+            "total": "1375"
+        },
+        {
+            "total": "1400",
+            "id": 56
+        },
+        {
+            "id": 57,
+            "total": "1425"
+        },
+        {
+            "id": 58,
+            "total": "1450"
+        },
+        {
+            "id": 59,
+            "total": "1475"
+        },
+        {
+            "id": 60,
+            "total": "1500"
+        },
+        {
+            "id": 61,
+            "total": "1525"
+        },
+        {
+            "id": 62,
+            "total": "1550"
+        },
+        {
+            "id": 63,
+            "total": "1575"
+        },
+        {
+            "id": 64,
+            "total": "1600"
+        },
+        {
+            "id": 65,
+            "total": "1625"
+        },
+        {
+            "id": 66,
+            "total": "1650"
+        },
+        {
+            "id": 67,
+            "total": "1675"
+        },
+        {
+            "total": "1700",
+            "id": 68
+        },
+        {
+            "id": 69,
+            "total": "1725"
+        },
+        {
+            "id": 70,
+            "total": "1750"
+        },
+        {
+            "id": 71,
+            "total": "1775"
+        },
+        {
+            "id": 72,
+            "total": "1800"
+        },
+        {
+            "id": 73,
+            "total": "1825"
+        },
+        {
+            "total": "1850",
+            "id": 74
+        },
+        {
+            "id": 75,
+            "total": "1875"
+        },
+        {
+            "id": 76,
+            "total": "1900"
+        },
+        {
+            "total": "1925",
+            "id": 77
+        },
+        {
+            "id": 78,
+            "total": "1950"
+        },
+        {
+            "id": 79,
+            "total": "1975"
+        },
+        {
+            "id": 80,
+            "total": "2000"
+        },
+        {
+            "id": 81,
+            "total": "2025"
+        },
+        {
+            "id": 82,
+            "total": "2050"
+        },
+        {
+            "id": 83,
+            "total": "2075"
+        },
+        {
+            "id": 84,
+            "total": "2100"
+        },
+        {
+            "total": "2125",
+            "id": 85
+        },
+        {
+            "id": 86,
+            "total": "2150"
+        },
+        {
+            "id": 87,
+            "total": "2175"
+        },
+        {
+            "id": 88,
+            "total": "2200"
+        },
+        {
+            "id": 89,
+            "total": "2225"
+        },
+        {
+            "id": 90,
+            "total": "2250"
+        },
+        {
+            "id": 91,
+            "total": "2275"
+        },
+        {
+            "total": "2300",
+            "id": 92
+        },
+        {
+            "id": 93,
+            "total": "2325"
+        },
+        {
+            "total": "2350",
+            "id": 94
+        },
+        {
+            "id": 95,
+            "total": "2375"
+        },
+        {
+            "id": 96,
+            "total": "2400"
+        },
+        {
+            "id": 97,
+            "total": "2425"
+        },
+        {
+            "total": "2450",
+            "id": 98
+        },
+        {
+            "id": 99,
+            "total": "2475"
+        },
+        {
+            "id": 100,
+            "total": "2500"
+        },
+        {
+            "id": 101,
+            "total": "2525"
+        },
+        {
+            "id": 102,
+            "total": "2550"
+        },
+        {
+            "id": 103,
+            "total": "2575"
+        },
+        {
+            "id": 104,
+            "total": "2600"
+        },
+        {
+            "id": 105,
+            "total": "2625"
+        },
+        {
+            "id": 106,
+            "total": "2650"
+        },
+        {
+            "id": 107,
+            "total": "2675"
+        },
+        {
+            "id": 108,
+            "total": "2700"
+        },
+        {
+            "id": 109,
+            "total": "2725"
+        },
+        {
+            "total": "2750",
+            "id": 110
+        },
+        {
+            "total": "2775",
+            "id": 111
+        },
+        {
+            "id": 112,
+            "total": "2800"
+        },
+        {
+            "id": 113,
+            "total": "2825"
+        },
+        {
+            "total": "2850",
+            "id": 114
+        },
+        {
+            "id": 115,
+            "total": "2875"
+        },
+        {
+            "id": 116,
+            "total": "2900"
+        },
+        {
+            "total": "2925",
+            "id": 117
+        },
+        {
+            "id": 118,
+            "total": "2950"
+        },
+        {
+            "id": 119,
+            "total": "2975"
+        },
+        {
+            "id": 120,
+            "total": "3000"
+        },
+        {
+            "id": 121,
+            "total": "3025"
+        },
+        {
+            "id": 122,
+            "total": "3050"
+        },
+        {
+            "id": 123,
+            "total": "3075"
+        },
+        {
+            "id": 124,
+            "total": "3100"
+        },
+        {
+            "total": "3125",
+            "id": 125
+        },
+        {
+            "id": 126,
+            "total": "3150"
+        },
+        {
+            "total": "3175",
+            "id": 127
+        },
+        {
+            "id": 128,
+            "total": "3200"
+        }
+    ],
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "recupera el importe guardado": {
+                    "fails": 0,
+                    "name": "recupera el importe guardado",
+                    "path": "::recupera el importe guardado",
+                    "id": "3d4e826620c31c87ee42e56b7402bfde",
+                    "passes": 1600
+                }
+            }
+    }
+}
