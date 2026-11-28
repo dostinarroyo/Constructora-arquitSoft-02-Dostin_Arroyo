@@ -37,6 +37,25 @@ async function cargarFinanzas() {
   mostrarHistorial('Versiones del presupuesto', historial,
     item => 'Versión ' + item.numero + ' · ' + item.motivo);
   mostrarHistorial('Gastos registrados', gastos, item => item.concepto);
+  const entregas = await datosApi('/api/materiales/entregas/' + obraFinanzas.value);
+  if (ruta !== rutaFinanzas()) return;
+  const materiales = document.createElement('h3');
+  materiales.textContent = 'Costos de referencia de materiales entregados';
+  const detalle = document.createElement('ul');
+  for (const { material, movimiento } of entregas.filter(item => item.movimiento.detalle?.operacion.costoUnitario != null)) {
+    const operacion = movimiento.detalle.operacion;
+    const fila = document.createElement('li');
+    fila.textContent = [operacion.fechaOperacion, material.nombre, movimiento.cantidad + ' ' + material.unidad,
+      operacion.motivo === 'DEVOLUCION' ? 'Devolución' : 'Entrega',
+      monedaStock.format(operacion.costoUnitario) + ' por ' + material.unidad].join(' · ');
+    detalle.append(fila);
+  }
+  if (!detalle.childElementCount) {
+    const fila = document.createElement('li');
+    fila.textContent = 'Sin costos de materiales registrados.';
+    detalle.append(fila);
+  }
+  movimientosFinanzas.append(materiales, detalle);
 }
 
 function mostrarHistorial(titulo, elementos, descripcion) {

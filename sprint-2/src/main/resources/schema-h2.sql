@@ -202,3 +202,38 @@ LEFT JOIN (
            AVG(CAST(avance AS DECIMAL(10,4))) AS promedio
     FROM actividades_vigentes GROUP BY proyecto_id
 ) a ON a.proyecto_id = p.id;
+
+CREATE TABLE IF NOT EXISTS ficha_material (
+    material_id BIGINT PRIMARY KEY,
+    categoria VARCHAR(90) NOT NULL,
+    descripcion VARCHAR(1000),
+    especificaciones VARCHAR(500),
+    minimo DECIMAL(18,3) NOT NULL,
+    ubicacion VARCHAR(150),
+    factor DECIMAL(18,6),
+    unidad_conversion VARCHAR(30),
+    FOREIGN KEY (material_id) REFERENCES materiales(id)
+);
+CREATE TABLE IF NOT EXISTS detalle_movimiento_almacen (
+    movimiento_id BIGINT PRIMARY KEY,
+    fecha_operacion DATE NOT NULL,
+    motivo VARCHAR(25) NOT NULL,
+    actividad_id BIGINT,
+    contraparte VARCHAR(150),
+    costo_unitario DECIMAL(18,4),
+    documento VARCHAR(120),
+    observaciones VARCHAR(1000),
+    anterior DECIMAL(18,3) NOT NULL,
+    resultante DECIMAL(18,3) NOT NULL,
+    FOREIGN KEY (movimiento_id) REFERENCES movimientos_almacen(id),
+    FOREIGN KEY (actividad_id) REFERENCES actividades(id)
+);
+CREATE TABLE IF NOT EXISTS archivo_material (
+    material_id BIGINT PRIMARY KEY,
+    actor VARCHAR(120) NOT NULL,
+    motivo VARCHAR(1000) NOT NULL,
+    fecha TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (material_id) REFERENCES materiales(id)
+);
+CREATE TABLE IF NOT EXISTS control_catalogo_material (id INT PRIMARY KEY);
+MERGE INTO control_catalogo_material KEY(id) VALUES (1);

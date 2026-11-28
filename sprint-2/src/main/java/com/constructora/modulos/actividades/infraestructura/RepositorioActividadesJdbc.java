@@ -141,8 +141,9 @@ class RepositorioActividadesJdbc implements RepositorioActividades {
             if ("APROBADA".equals(decision) && (actual.avance() > 0 || Boolean.TRUE.equals(jdbc.queryForObject("""
                     SELECT EXISTS (SELECT 1 FROM asignaciones_personal WHERE actividad_id=?)
                         OR EXISTS (SELECT 1 FROM evento_actividad WHERE actividad_id=? AND operacion IN ('AVANCE','CORRECCION'))
-                    """, Boolean.class, id, id)))) {
-                throw new Conflicto("La actividad tiene personal o avances asociados y debe conservarse activa.");
+                        OR EXISTS (SELECT 1 FROM detalle_movimiento_almacen WHERE actividad_id=?)
+                    """, Boolean.class, id, id, id)))) {
+                throw new Conflicto("La actividad tiene personal, materiales o avances asociados y debe conservarse activa.");
             }
             jdbc.update("UPDATE archivo_actividad SET estado=? WHERE actividad_id=?", decision, id);
         }

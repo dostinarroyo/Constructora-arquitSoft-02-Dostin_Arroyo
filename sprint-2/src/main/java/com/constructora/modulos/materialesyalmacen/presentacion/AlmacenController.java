@@ -4,6 +4,7 @@ import com.constructora.modulos.materialesyalmacen.aplicacion.GestionarAlmacen;
 import com.constructora.modulos.materialesyalmacen.dominio.Material;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -20,8 +21,10 @@ class AlmacenController {
         this.almacen = almacen;
     }
 
-    record Alta(String nombre, String unidad) {}
-    record Operacion(Material.Tipo tipo, BigDecimal cantidad, Long proyectoId) {}
+    record Alta(String nombre, String unidad, Material.Ficha ficha) {}
+    record Archivo(String motivo) {}
+    record Entrega(Material material, Material.Movimiento movimiento) {}
+    record Operacion(Material.Tipo tipo, BigDecimal cantidad, Long proyectoId, Material.Operacion detalle) {}
 
     @GetMapping
     List<Material> listar() {
@@ -30,7 +33,31 @@ class AlmacenController {
 
     @PostMapping
     ResponseEntity<Material> alta(@RequestBody Alta alta) {
-        return ResponseEntity.status(201).body(almacen.crear(alta.nombre(), alta.unidad()));
+        return ResponseEntity.status(201).body(almacen.crear(alta.nombre(), alta.unidad(), alta.ficha()));
+    }
+
+    @PutMapping("/{id}")
+    ResponseEntity<Material> editar(@PathVariable long id, @RequestBody Alta alta) {
+        return ResponseEntity.of(almacen.editar(id, alta.nombre(), alta.unidad(), alta.ficha()));
+    }
+
+    @PostMapping("/{id}/archivo")
+    ResponseEntity<Void> archivar(@PathVariable long id, @RequestBody Archivo archivo, Principal usuario) {
+        return almacen.archivar(id, usuario.getName(), archivo.motivo())
+                ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/kardex")
+    List<Material.Movimiento> kardex() { return almacen.kardex(null); }
+
+    @GetMapping("/entregas/{obra}")
+    List<Entrega> entregas(@PathVariable long obra) {
+        var materiales = almacen.listar().stream().collect(java.util.stream.Collectors.toMap(Material::id, m -> m));
+        return almacen.kardex(obra).stream().filter(m -> {
+            var motivo = m.detalle() == null ? null : m.detalle().operacion().motivo();
+            return motivo == Material.Motivo.ENTREGA || motivo == Material.Motivo.DEVOLUCION
+                    || motivo == null && m.tipo() == Material.Tipo.SALIDA;
+        }).map(m -> new Entrega(materiales.get(m.materialId()), m)).toList();
     }
 
     @GetMapping("/{id}/movimientos")
@@ -39,10 +66,10 @@ class AlmacenController {
     }
 
     @PostMapping("/{id}/movimientos")
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     ResponseEntity<Material.Movimiento> registrar(@PathVariable long id, @RequestBody Operacion operacion,
                                                   Principal usuario) {
-        return almacen.registrar(id, operacion.tipo(), operacion.cantidad(), operacion.proyectoId(), usuario.getName())
+        return almacen.registrar(id, operacion.tipo(), operacion.cantidad(), operacion.proyectoId(), usuario.getName(), operacion.detalle())
                 .map(movimiento -> ResponseEntity.status(201).body(movimiento))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

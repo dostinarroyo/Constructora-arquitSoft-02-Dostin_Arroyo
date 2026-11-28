@@ -57,8 +57,9 @@ public class ConstructoraSys {
     }
 
     @Bean
-    GestionarAlmacen gestionarAlmacen(RepositorioAlmacen almacen, RepositorioProyectos proyectos) {
-        return new GestionarAlmacen(almacen, proyectos::bloquearOperable);
+    GestionarAlmacen gestionarAlmacen(RepositorioAlmacen almacen, RepositorioProyectos proyectos, RepositorioActividades actividades) {
+        return new GestionarAlmacen(almacen, proyectos::bloquearOperable,
+                (obra, actividad) -> actividades.listar(obra).stream().anyMatch(fila -> fila.id() == actividad));
     }
 
     @Bean

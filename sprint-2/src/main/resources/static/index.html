@@ -382,54 +382,90 @@
       </section>
       </section>
       <section id="almacen" aria-labelledby="titulo-almacen" tabindex="-1" hidden>
-        <h2 id="titulo-almacen">Control de inventario</h2>
-        <div class="panel campos filtros-almacen">
-          <label>Material<select id="material-stock"><option value="">Selecciona un material</option></select></label>
-          <label data-filtro-movimientos hidden>Obra<select id="filtro-obra-stock"><option value="">Todas las obras</option></select></label>
-          <label data-filtro-movimientos hidden>Desde<input type="date" id="filtro-desde-stock"></label>
-          <label data-filtro-movimientos hidden>Hasta<input type="date" id="filtro-hasta-stock"></label>
-        </div>
-        <dl class="indicadores-inventario">
-          <div class="panel"><dt>↓ Entradas del período</dt><dd id="entradas-stock">—</dd></div>
-          <div class="panel"><dt>↑ Salidas del período</dt><dd id="salidas-stock">—</dd></div>
-          <div class="panel"><dt>Stock actual</dt><dd id="existencias">—</dd></div>
+        <header class="cabecera-proyectos cabecera-almacen">
+          <div><h2 id="titulo-almacen">Gestión de materiales y almacén</h2><p>Control de inventario, abastecimiento y consumo de materiales por obra</p></div>
+        </header>
+        <dl class="indicadores-obra indicadores-catalogo">
+          <div class="panel"><i data-lucide="box"></i><dt>Materiales registrados</dt><dd id="mat-total">—</dd></div>
+          <div class="panel"><i data-lucide="boxes"></i><dt>Disponibles</dt><dd id="mat-disponible">—</dd></div>
+          <div class="panel"><i data-lucide="triangle-alert"></i><dt>Stock bajo</dt><dd id="mat-bajo">—</dd></div>
+          <div class="panel"><i data-lucide="package-x"></i><dt>Agotados</dt><dd id="mat-agotado">—</dd></div>
         </dl>
-        <div id="acciones-almacen" class="acciones-almacen" hidden>
-          <button type="button" data-movimiento="ENTRADA">↓ Registrar entrada</button>
-          <button type="button" data-movimiento="SALIDA">↑ Registrar salida</button>
-          <button type="button" id="nuevo-material" class="secundario">+ Nuevo material</button>
-        </div>
-        <form id="alta-material" class="panel barra" hidden>
-          <label>Material<input name="nombre" maxlength="150" required></label>
-          <label>Unidad<input name="unidad" maxlength="30" required></label>
-          <button type="submit">Registrar material</button>
-        </form>
-        <form id="movimiento-stock" class="panel campos" hidden>
-          <label>Movimiento<select name="tipo"><option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option></select></label>
-          <label>Cantidad<input name="cantidad" type="number" min=".001" step=".001" required></label>
-          <label>Obra<select name="proyectoId"><option value="">Sin obra</option></select></label>
-          <button type="submit">Registrar movimiento</button>
-        </form>
-        <div class="paneles-almacen">
-          <section class="panel inventario-almacen" aria-labelledby="titulo-inventario">
-            <div class="barra">
-              <h3 id="titulo-inventario">Inventario de materiales</h3>
-              <label>Buscar por nombre<input type="search" id="buscar-material"></label>
-              <label>Estado<select id="filtro-estado-stock"><option value="">Todos</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label>
-            </div>
-            <div class="tabla">
-              <table><thead><tr><th scope="col">Material</th><th scope="col">Unidad</th><th scope="col">Stock</th><th scope="col">Estado</th></tr></thead>
-                <tbody id="inventario-materiales"></tbody>
-              </table>
-            </div>
-            <p id="inventario-vacio" hidden>No hay materiales para esta búsqueda.</p>
-          </section>
-          <section class="panel" id="panel-historial-stock" aria-labelledby="titulo-historial-stock" hidden>
-            <h3 id="titulo-historial-stock">Movimientos del material</h3>
-            <div id="historial-stock"></div>
-          </section>
-        </div>
+        <nav class="pestanas-proyectos" aria-label="Vistas de almacén">
+          <button type="button" data-vista-almacen="inventario" aria-pressed="true"><i data-lucide="box"></i>Inventario</button>
+          <button type="button" data-vista-almacen="entradas" data-lectura-almacen hidden aria-pressed="false"><i data-lucide="arrow-down-to-line"></i>Entradas</button>
+          <button type="button" data-vista-almacen="salidas" data-lectura-almacen hidden aria-pressed="false"><i data-lucide="arrow-up-from-line"></i>Salidas</button>
+          <button type="button" data-vista-almacen="kardex" data-lectura-almacen hidden aria-pressed="false"><i data-lucide="clipboard-list"></i>Kardex</button>
+          <button type="button" data-vista-almacen="consumo" data-lectura-almacen hidden aria-pressed="false"><i data-lucide="chart-column"></i>Consumo por obra</button>
+        </nav>
         <p id="estado-almacen" role="status"></p>
+        <div id="vista-almacen-inventario" class="distribucion-actividades">
+          <section class="panel listado-proyectos">
+            <div class="barra"><h3>Inventario de materiales</h3><div id="acciones-almacen" class="barra" hidden>
+              <button id="nuevo-material" type="button"><i data-lucide="plus"></i>Nuevo material</button>
+              <button type="button" class="secundario" data-mover="ENTRADA">Registrar entrada</button>
+              <button type="button" class="secundario" data-mover="SALIDA">Registrar salida</button>
+            </div></div>
+            <div class="barra filtros-almacen">
+              <label class="buscar-en-proyectos"><i data-lucide="search"></i><input id="buscar-material" type="search" aria-label="Buscar material" placeholder="Buscar por código o nombre…"></label>
+              <select id="filtro-categoria-stock" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+              <select id="filtro-estado-stock" aria-label="Estado"><option value="">Todos los estados</option><option>Disponible</option><option>Stock bajo</option><option>Agotado</option><option>Desactivado</option></select>
+            </div>
+            <div class="tabla"><table><thead><tr><th>Código</th><th>Material</th><th>Categoría</th><th>Especificaciones</th><th>Unidad</th><th>Stock</th><th>Mínimo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="inventario-materiales"></tbody></table></div>
+            <footer class="pie-catalogo-proyectos"><p id="contador-material" aria-live="polite"></p><div class="barra"><button id="material-anterior" type="button" class="secundario">Anterior</button><button id="material-siguiente" type="button" class="secundario">Siguiente</button></div></footer>
+          </section>
+          <aside class="resumen-lateral-actividades" aria-label="Resumen de almacén">
+            <section class="panel" data-lectura-almacen hidden><h3><i data-lucide="arrow-left-right"></i>Movimientos recientes</h3><ul id="movimientos-recientes"></ul><button type="button" class="secundario" id="ver-kardex">Ver Kardex</button></section>
+            <section class="panel"><h3><i data-lucide="bell"></i>Alertas de inventario</h3><ul id="alertas-almacen"></ul></section>
+            <section class="panel" data-lectura-almacen hidden><h3><i data-lucide="chart-column"></i>Entregas por obra</h3><label>Proyecto<select id="obra-resumen-almacen"><option value="">Selecciona una obra</option></select></label><ul id="entregas-resumen-almacen"></ul></section>
+          </aside>
+        </div>
+        <section id="vista-almacen-entradas" class="panel" hidden><div class="barra"><h3>Entradas registradas</h3><button type="button" data-mover="ENTRADA" hidden>Registrar entrada</button></div><div class="tabla" id="tabla-entradas-almacen"></div></section>
+        <section id="vista-almacen-salidas" class="panel" hidden><div class="barra"><h3>Salidas registradas</h3><button type="button" data-mover="SALIDA" hidden>Registrar salida</button></div><div class="tabla" id="tabla-salidas-almacen"></div></section>
+        <section id="vista-almacen-kardex" class="panel" hidden>
+          <h3>Kardex de movimientos</h3><div class="campos">
+            <label>Material<select id="filtro-material-kardex"><option value="">Todos</option></select></label>
+            <label>Obra<select id="filtro-obra-stock"><option value="">Todas</option></select></label>
+            <label>Tipo<select id="filtro-tipo-kardex"><option value="">Todos</option><option>ENTRADA</option><option>SALIDA</option></select></label>
+            <label>Desde<input type="date" id="filtro-desde-stock"></label><label>Hasta<input type="date" id="filtro-hasta-stock"></label>
+          </div><button type="button" id="exportar-kardex" class="secundario">Exportar CSV</button><div class="tabla" id="historial-stock"></div>
+        </section>
+        <section id="vista-almacen-consumo" class="panel" hidden>
+          <h3>Entregas y devoluciones por obra</h3><div class="campos">
+            <label>Proyecto<select id="obra-consumo-almacen"><option value="">Selecciona una obra</option></select></label>
+            <label>Desde<input type="date" id="consumo-desde"></label><label>Hasta<input type="date" id="consumo-hasta"></label>
+          </div><div id="grafico-consumo-almacen" class="graficos-almacen"></div><div id="detalle-consumo-almacen" class="tabla"></div>
+        </section>
+        <dialog id="dialogo-almacen" class="dialogo-proyecto" aria-labelledby="titulo-dialogo-almacen">
+          <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cerrar</button></form>
+          <h3 id="titulo-dialogo-almacen"></h3><dl id="detalle-material-almacen" class="campos"></dl>
+          <form id="alta-material" class="campos" hidden>
+            <label>Nombre<input name="nombre" required maxlength="150"></label><label>Categoría<input name="categoria" maxlength="90" required></label>
+            <label>Especificaciones técnicas<input name="especificaciones" maxlength="500"></label>
+            <label>Unidad<input name="unidad" list="unidades-almacen" maxlength="30" required></label>
+            <label>Stock mínimo<input name="minimo" type="number" min="0" step="0.001" value="0" required></label>
+            <label>Ubicación<input name="ubicacion" maxlength="150"></label>
+            <label>Factor de conversión<input name="factor" type="number" min="0.000001" step="0.000001"></label>
+            <label>Unidad de conversión<input name="unidadConversion" list="unidades-almacen" maxlength="30"></label>
+            <label class="ficha-edicion-proyecto">Descripción<textarea name="descripcion" maxlength="1000"></textarea></label>
+            <button type="submit">Guardar material</button>
+          </form>
+          <datalist id="unidades-almacen"><option>varillas</option><option>bolsas</option><option>m³</option><option>unidades</option><option>tubos</option><option>galones</option><option>cajas</option><option>piezas</option><option>kg</option><option>rollos</option><option>m</option></datalist>
+          <form id="movimiento-stock" class="campos" hidden>
+            <label>Material<select name="materialId" id="material-stock" required><option value="">Selecciona un material</option></select></label>
+            <label>Fecha<input name="fechaOperacion" type="date" required></label><label>Motivo<select name="motivo" required></select></label>
+            <label>Cantidad <span id="unidad-movimiento-stock"></span><input name="cantidad" type="number" min="0.001" step="0.001" required></label>
+            <label>Proyecto<select name="proyectoId" id="obra-movimiento-stock"><option value="">Almacén central</option></select></label>
+            <label>Actividad<select name="actividadId"><option value="">Sin actividad</option></select></label>
+            <label id="etiqueta-contraparte-stock"><span>Proveedor o receptor</span><input name="contraparte" maxlength="150"></label>
+            <label>Costo unitario (S/)<input name="costoUnitario" type="number" min="0" step="0.0001"></label>
+            <label>Documento de referencia<input name="documento" maxlength="120"></label>
+            <label>Observaciones<textarea name="observaciones" maxlength="1000"></textarea></label>
+            <p id="saldos-movimiento-stock" aria-live="polite"></p><button type="submit">Confirmar movimiento</button>
+          </form>
+          <form id="archivar-material" hidden><label>Motivo de desactivación<textarea name="motivo" required maxlength="1000"></textarea></label><button type="submit">Confirmar desactivación</button></form>
+          <p id="mensaje-dialogo-almacen" role="status"></p>
+        </dialog>
       </section>
       <section id="personal" aria-labelledby="titulo-personal" tabindex="-1" hidden>
         <h2 id="titulo-personal">Personal</h2>

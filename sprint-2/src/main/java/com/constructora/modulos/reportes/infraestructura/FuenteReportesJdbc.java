@@ -68,11 +68,16 @@ class FuenteReportesJdbc implements FuenteReportes {
                 GROUP BY m.id, m.nombre, m.unidad, m.stock ORDER BY m.id
                 """, "Material", "Unidad", "Stock", "Movimientos");
         if (vista == Vista.FINANCIERA) return consulta("""
-                SELECT p.nombre, m.nombre, m.unidad, SUM(v.cantidad)
+                SELECT p.nombre, m.nombre, m.unidad,
+                       SUM(CASE WHEN v.tipo = 'SALIDA' THEN v.cantidad ELSE 0 END),
+                       SUM(CASE WHEN d.motivo = 'DEVOLUCION' THEN v.cantidad ELSE 0 END),
+                       SUM(CASE WHEN v.tipo = 'SALIDA' THEN v.cantidad ELSE -v.cantidad END)
                 FROM movimientos_almacen v JOIN proyectos p ON p.id = v.proyecto_id
-                JOIN materiales m ON m.id = v.material_id WHERE v.tipo = 'SALIDA'
+                JOIN materiales m ON m.id = v.material_id
+                LEFT JOIN detalle_movimiento_almacen d ON d.movimiento_id = v.id
+                WHERE (v.tipo = 'SALIDA' AND (d.motivo IS NULL OR d.motivo = 'ENTREGA')) OR d.motivo = 'DEVOLUCION'
                 GROUP BY p.id, p.nombre, m.id, m.nombre, m.unidad ORDER BY p.id, m.id
-                """, "Obra", "Material", "Unidad", "Cantidad utilizada");
+                """, "Obra", "Material", "Unidad", "Cantidad entregada", "Cantidad devuelta", "Entrega neta");
         return consulta("""
                 SELECT m.nombre, m.unidad, m.stock, v.tipo, v.cantidad, p.nombre
                 FROM materiales m LEFT JOIN movimientos_almacen v ON v.material_id = m.id

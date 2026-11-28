@@ -4,7 +4,8 @@
   "scripts": {
     "test": "jest --runInBand --coverage",
     "test:e2e:proyectos": "node pruebas/e2e/proyectos.cjs",
-    "test:e2e:actividades": "node pruebas/e2e/actividades.cjs"
+    "test:e2e:actividades": "node pruebas/e2e/actividades.cjs",
+    "test:e2e:almacen": "node pruebas/e2e/almacen.cjs"
   },
   "devDependencies": {
     "jest": "29.7.0",

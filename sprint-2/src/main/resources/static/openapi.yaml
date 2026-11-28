@@ -506,7 +506,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Catálogo y stock.}
-        "403": {description: Se requiere Almacén o Proyectos.}
+        "403": {description: Se requiere Almacén, Proyectos o Revisión.}
     post:
       summary: Registrar material con stock inicial cero
       security: [{sesion: [], csrf: []}]
@@ -520,9 +520,67 @@ paths:
               properties:
                 nombre: {type: string, maxLength: 150}
                 unidad: {type: string, maxLength: 30}
+                ficha: {$ref: '#/components/schemas/FichaMaterial'}
       responses:
         "201": {description: Material registrado.}
         "403": {description: Se requiere Almacén.}
+        "409": {description: Variante duplicada.}
+  /api/materiales/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    put:
+      summary: Editar ficha sin modificar el stock
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, unidad, ficha]
+              properties:
+                nombre: {type: string, maxLength: 150}
+                unidad: {type: string, maxLength: 30}
+                ficha: {$ref: '#/components/schemas/FichaMaterial'}
+      responses:
+        "200": {description: Ficha editada.}
+        "403": {description: Se requiere Almacén.}
+        "409": {description: Variante duplicada, material desactivado o unidad con historial.}
+  /api/materiales/{id}/archivo:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+    post:
+      summary: Desactivar un material con stock cero y conservar su historial
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo: {type: string, maxLength: 1000}
+      responses:
+        "204": {description: Material desactivado.}
+        "403": {description: Se requiere Almacén.}
+        "409": {description: El material tiene existencias.}
+  /api/materiales/kardex:
+    get:
+      summary: Consultar Kardex de todos los materiales
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Movimientos con saldos, detalle y trazabilidad disponible.}
+        "403": {description: Se requiere Almacén o Revisión.}
+  /api/materiales/entregas/{obra}:
+    parameters:
+      - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      summary: Consultar entregas y devoluciones por obra con costos disponibles
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Lista de pares material y movimiento para la obra.}
+        "403": {description: Se requiere Almacén, Finanzas o Revisión.}
   /api/materiales/{id}/movimientos:
     parameters:
       - name: id
@@ -549,6 +607,17 @@ paths:
                 tipo: {type: string, enum: [ENTRADA, SALIDA]}
                 cantidad: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.001}
                 proyectoId: {type: integer, format: int64, nullable: true, description: Obligatorio en una salida.}
+                detalle:
+                  type: object
+                  required: [fechaOperacion, motivo]
+                  properties:
+                    fechaOperacion: {type: string, format: date}
+                    motivo: {type: string, enum: [COMPRA, DEVOLUCION, OTRO, ENTREGA, AJUSTE]}
+                    actividadId: {type: integer, format: int64, nullable: true}
+                    contraparte: {type: string, maxLength: 150}
+                    costoUnitario: {type: number, minimum: 0, multipleOf: 0.0001}
+                    documento: {type: string, maxLength: 120}
+                    observaciones: {type: string, maxLength: 1000}
       responses:
         "201": {description: Movimiento registrado.}
         "400": {description: Cantidad o referencia inválida.}
@@ -763,6 +832,17 @@ components:
         autorizador: {type: string, nullable: true}
         fechaResolucion: {type: string, format: date-time, nullable: true}
         observaciones: {type: string, nullable: true}
+    FichaMaterial:
+      type: object
+      required: [categoria, minimo]
+      properties:
+        categoria: {type: string, maxLength: 90}
+        descripcion: {type: string, maxLength: 1000}
+        especificaciones: {type: string, maxLength: 500}
+        minimo: {type: number, minimum: 0, multipleOf: 0.001}
+        ubicacion: {type: string, maxLength: 150}
+        factor: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.000001, nullable: true}
+        unidadConversion: {type: string, maxLength: 30}
     FichaActividad:
       type: object
       required: [descripcion, responsable, inicio, fin]

@@ -40,3 +40,63 @@ test('controla existencias, trazabilidad y salidas concurrentes', async () => {
   expect(await consulta()).toContainEqual({ ...material, stock: 2 });
   expect(await (await llamar(almacen, ruta)).json()).toHaveLength(3);
 });
+
+test('persiste variante, Kardex, devolución por actividad y costos de referencia', async () => {
+  const admin = await iniciar('admin', process.env.CONSTRUCTORA_CLAVE_ADMIN);
+  const proyectos = await iniciar('proyectos', process.env.CONSTRUCTORA_CLAVE_PROYECTOS);
+  const finanzas = await iniciar('finanzas', process.env.CONSTRUCTORA_CLAVE_FINANZAS);
+  const crearSesion = async rol => {
+    const usuario = rol.toLowerCase() + '-' + randomUUID();
+    const clave = randomUUID();
+    expect((await llamar(admin, '/api/usuarios', 'POST', { usuario, clave, rol })).status).toBe(201);
+    return iniciar(usuario, clave);
+  };
+  const almacen = await crearSesion('ALMACEN');
+  const revision = await crearSesion('REVISION');
+  const { id: proyectoId } = await (await llamar(proyectos, '/api/proyectos', 'POST', { nombre: 'Materiales ' + randomUUID() })).json();
+  const { id: actividadId } = await (await llamar(proyectos, '/api/proyectos/' + proyectoId + '/actividades', 'POST',
+    { nombre: 'Cimentación' })).json();
+  const variante = { nombre: 'Fierro de prueba', unidad: 'varillas', ficha: {
+    categoria: 'Acero', especificaciones: '½ pulgada × 9 m', minimo: 7, factor: 8.95, unidadConversion: 'kg'
+  } };
+  const alta = await llamar(almacen, '/api/materiales', 'POST', variante);
+  expect(alta.status).toBe(201);
+  const material = await alta.json();
+  expect((await llamar(almacen, '/api/materiales', 'POST', variante)).status).toBe(409);
+  const ruta = '/api/materiales/' + material.id;
+  const operar = (tipo, cantidad, motivo, obra, actividad, extra = {}, sesion = almacen) =>
+    llamar(sesion, ruta + '/movimientos', 'POST', { tipo, cantidad, proyectoId: obra, detalle: {
+      fechaOperacion: '2025-06-03', motivo, actividadId: actividad, ...extra
+    } });
+  expect((await operar('ENTRADA', 2.5, 'COMPRA', null, null)).status).toBe(400);
+  expect((await operar('ENTRADA', 10, 'COMPRA', null, null, { costoUnitario: 35.125 })).status).toBe(201);
+  expect((await operar('SALIDA', 4, 'ENTREGA', proyectoId, 999999, { contraparte: 'Capataz' })).status).toBe(400);
+  const salida = await operar('SALIDA', 4, 'ENTREGA', proyectoId, actividadId, { contraparte: 'Capataz' });
+  expect(salida.status).toBe(201);
+  expect(await salida.json()).toMatchObject({ detalle: { anterior: 10, resultante: 6,
+    operacion: { actividadId, costoUnitario: 35.125 } } });
+  expect((await operar('ENTRADA', 5, 'DEVOLUCION', proyectoId, actividadId)).status).toBe(409);
+  expect((await operar('ENTRADA', 1, 'DEVOLUCION', proyectoId, actividadId)).status).toBe(201);
+  expect((await operar('ENTRADA', 1, 'AJUSTE', null, null)).status).toBe(400);
+  expect((await operar('ENTRADA', 1, 'AJUSTE', null, null, { documento: 'AJ-01', observaciones: 'Conteo físico' }, revision)).status).toBe(403);
+  expect((await llamar(almacen, ruta, 'PUT', { ...variante, unidad: 'kg' })).status).toBe(409);
+  expect((await llamar(almacen, ruta + '/archivo', 'POST', { motivo: 'Retirar catálogo' })).status).toBe(409);
+  const entregas = await (await llamar(finanzas, '/api/materiales/entregas/' + proyectoId)).json();
+  expect(entregas.map(item => item.movimiento.detalle.operacion.motivo)).toEqual(['DEVOLUCION','ENTREGA']);
+  expect((await llamar(proyectos, '/api/materiales/kardex')).status).toBe(403);
+  const kardex = await (await llamar(revision, '/api/materiales/kardex')).json();
+  expect(kardex.filter(m => m.materialId === material.id)).toHaveLength(3);
+  const vacio = await (await llamar(almacen, '/api/materiales', 'POST', {
+    ...variante, ficha: { ...variante.ficha, especificaciones: '¾ pulgada × 9 m' }
+  })).json();
+  expect((await llamar(almacen, '/api/materiales/' + vacio.id + '/archivo', 'POST', { motivo: 'Retiro de catálogo' })).status).toBe(204);
+  expect((await llamar(almacen, '/api/materiales/' + vacio.id + '/movimientos', 'POST', { tipo: 'ENTRADA', cantidad: 1 })).status).toBe(409);
+  const { id: otraObra } = await (await llamar(proyectos, '/api/proyectos', 'POST', { nombre: 'Segunda obra ' + randomUUID() })).json();
+  const { id: otraActividad } = await (await llamar(proyectos, '/api/proyectos/' + otraObra + '/actividades', 'POST',
+    { nombre: 'Estructura' })).json();
+  const simultaneas = await Promise.all([
+    operar('SALIDA', 4, 'ENTREGA', proyectoId, actividadId, { contraparte: 'Capataz' }),
+    operar('SALIDA', 4, 'ENTREGA', otraObra, otraActividad, { contraparte: 'Residente' }),
+  ]);
+  expect(simultaneas.map(r => r.status).sort()).toEqual([201, 409]);
+});
