@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ConstructoraSys</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/lucide.min.js" defer></script>
+  <script src="/chart.umd.js" defer></script>
+  <script src="/importes.js" defer></script>
+  <script src="/proyectos.js" defer></script>
+  <script src="/actividades.js" defer></script>
+  <script src="/archivo-proyectos.js" defer></script>
+  <script src="/almacen.js" defer></script>
+  <script src="/finanzas-obra.js" defer></script>
+  <script src="/recursos-obra.js" defer></script>
+  <script src="/reportes.js" defer></script>
+  <script src="/valorizacion.js" defer></script>
+</head>
+<body>
+  <div class="espacio-trabajo">
+    <aside class="lateral">
+      <a href="#inicio" class="marca marca-portada" aria-label="ConstructoraSys, volver a la bienvenida">
+        <span class="marca-icono" aria-hidden="true"></span>
+        <span><strong>Constructora<span>Sys</span></strong><small>Gestión y valorización de obras</small></span>
+      </a>
+      <nav aria-labelledby="titulo-menu">
+        <h2 id="titulo-menu">Módulos</h2>
+        <ul class="menu-modulos">
+          <li><a href="#proyectos">Proyectos <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#actividades">Actividades <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#almacen">Materiales y almacén <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#personal">Personal <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#maquinaria">Maquinaria <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#finanzas">Finanzas <span aria-hidden="true">↗</span></a></li>
+          <li><a href="#reportes">Reportes <span aria-hidden="true">↗</span></a></li>
+          <li id="menu-usuarios"><span>Usuarios y roles</span></li>
+        </ul>
+      </nav>
+      <a class="enlace-api" href="/swagger.html"><i data-lucide="book-open" aria-hidden="true"></i>Documentación API</a>
+      <svg class="silueta-obra" viewBox="0 0 240 142" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 136h232M20 136V67h58v69M30 67V49m17 18V49m19 18V49M21 86h56M21 105h56M21 124h56M39 68v67m20-67v67M88 136v-27h23v27m4 0V91h30v45m-24-36h17m-17 10h17m-17 10h17m46 16V24h12v112M69 31h154v9H69zm0 0 121-23 33 23M190 8v16m-14 7 12 9 10-9 10 9 10-9M76 32l10 8 11-8 11 8 11-8 11 8 11-8 11 8 11-8 11 8m-76 0v20m0 0c-5 0-5 7 0 7h3m83-11 12 12-12 12 12 12-12 12 12 12-12 12m24 7v-39m11 39v-44"/>
+      </svg>
+    </aside>
+    <main>
+      <header class="cabecera-trabajo">
+        <div class="barra-superior">
+          <div class="fecha-portada"><i data-lucide="calendar-days" aria-hidden="true"></i><time id="fecha-portada"></time></div>
+          <details class="menu-cuenta" id="menu-cuenta" hidden>
+            <summary>
+              <span id="avatar-cuenta" aria-hidden="true"></span>
+              <span class="identidad-cuenta"><strong id="nombre-cuenta"></strong><small id="rol-cuenta"></small></span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </summary>
+            <form id="cerrar-sesion" method="post" action="/logout">
+              <button type="submit" class="secundario" disabled><i data-lucide="log-out" aria-hidden="true"></i>Cerrar sesión</button>
+            </form>
+          </details>
+        </div>
+        <p id="sesion-activa" role="status"></p>
+        <h1 id="modulo-activo">Panel de trabajo</h1>
+      </header>
+      <section id="inicio" class="portada" aria-labelledby="titulo-portada" tabindex="-1" hidden>
+        <div class="portada-banner">
+          <h1 id="titulo-portada">Constructora<span>Sys</span></h1>
+          <p>Gestión y valorización de obras privadas</p>
+        </div>
+        <ul class="portada-tarjetas">
+          <li class="portada-proyectos"><i data-lucide="construction" aria-hidden="true"></i><strong>Proyectos</strong></li>
+          <li class="portada-recursos"><i data-lucide="layers" aria-hidden="true"></i><strong>Recursos</strong></li>
+          <li class="portada-valorizacion"><i data-lucide="database" aria-hidden="true"></i><strong>Valorización</strong></li>
+        </ul>
+        <figure class="portada-ayacucho">
+          <figcaption><i data-lucide="map-pin" aria-hidden="true"></i>Ayacucho, Perú</figcaption>
+        </figure>
+      </section>
+      <section id="panel-gerencia" data-vista="reportes" aria-labelledby="titulo-gerencia" hidden>
+        <h2 id="titulo-gerencia">Resumen de gerencia</h2>
+        <p id="estado-inicio" role="status"></p>
+        <dl id="indicadores-gerencia" class="campos"></dl>
+        <div class="paneles-inicio">
+          <section class="panel">
+            <h2>Avance físico por obra</h2>
+            <div class="grafico-inicio"><canvas id="grafico-avance" aria-hidden="true"></canvas></div>
+            <details><summary>Ver datos de avance</summary><ul id="datos-avance-inicio"></ul></details>
+          </section>
+          <section class="panel">
+            <h2>Obras en ejecución</h2>
+            <div id="obras-en-ejecucion" class="tabla"></div>
+          </section>
+        </div>
+      </section>
+      <section id="proyectos" aria-labelledby="titulo-proyectos" tabindex="-1" hidden>
+        <header class="cabecera-proyectos">
+          <div><h2 id="titulo-proyectos">Gestión de proyectos</h2><p>Registro, consulta y seguimiento del avance de las obras de la constructora.</p></div>
+          <button id="nuevo-proyecto" type="button" hidden><i data-lucide="plus" aria-hidden="true"></i>Nuevo proyecto</button>
+        </header>
+        <dl class="indicadores-obra indicadores-catalogo">
+          <div class="panel"><i data-lucide="building-2" aria-hidden="true"></i><dt>Total de obras</dt><dd id="total-obras">—</dd></div>
+          <div class="panel"><i data-lucide="calendar-days" aria-hidden="true"></i><dt>Planificadas</dt><dd id="obras-planificadas">—</dd></div>
+          <div class="panel"><i data-lucide="hard-hat" aria-hidden="true"></i><dt>En ejecución</dt><dd id="obras-en-ejecucion-kpi">—</dd></div>
+          <div class="panel"><i data-lucide="circle-check" aria-hidden="true"></i><dt>Finalizadas</dt><dd id="obras-finalizadas">—</dd></div>
+        </dl>
+        <div class="pestanas-proyectos" role="group" aria-label="Vistas de gestión de proyectos">
+          <button id="mostrar-catalogo-proyectos" type="button" aria-pressed="true" aria-controls="listado-proyectos"><i data-lucide="building-2" aria-hidden="true"></i>Proyectos registrados</button>
+          <button id="historial-archivo" type="button" aria-pressed="false" aria-controls="panel-historial-archivo" hidden><i data-lucide="shield-check" aria-hidden="true"></i>Solicitudes de archivado</button>
+        </div>
+        <section id="listado-proyectos" class="panel listado-proyectos" aria-labelledby="titulo-listado-proyectos">
+          <div class="barra encabezado-listado">
+            <h3 id="titulo-listado-proyectos" class="solo-lectores">Proyectos registrados</h3>
+            <label class="buscar-en-proyectos"><i data-lucide="search" aria-hidden="true"></i><input type="search" id="buscar-proyecto" aria-label="Buscar por nombre o código" placeholder="Buscar por código o nombre del proyecto…"></label>
+            <select id="filtro-proyecto" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="PLANIFICADO">Planificadas</option><option value="EN_EJECUCION">En ejecución</option><option value="FINALIZADO">Finalizadas</option></select>
+          </div>
+          <p id="estado-dashboard" role="status">Cargando obras…</p>
+          <div class="tabla">
+            <table id="tabla-proyectos" hidden>
+              <thead><tr><th scope="col">Código</th><th scope="col">Proyecto</th><th scope="col">Ubicación</th><th scope="col">Estado</th><th scope="col">Avance físico</th><th scope="col">Inicio</th><th scope="col">Fin estimado</th><th scope="col">Responsable</th><th scope="col">Acciones</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <footer class="pie-catalogo-proyectos">
+          <p id="contador-proyectos" aria-live="polite"></p>
+          <nav id="paginas-proyectos" class="barra" aria-label="Páginas de proyectos" hidden>
+            <button id="proyectos-anterior" type="button" class="secundario">Anterior</button>
+            <span id="proyectos-pagina" aria-live="polite"></span>
+            <button id="proyectos-siguiente" type="button" class="secundario">Siguiente</button>
+          </nav>
+          </footer>
+        </section>
+        <section id="panel-historial-archivo" class="panel listado-proyectos" aria-label="Solicitudes de archivado" hidden>
+          <p id="estado-historial-archivo" role="status"></p>
+          <div class="tabla"><table id="tabla-archivo" hidden>
+            <thead><tr><th scope="col">Proyecto</th><th scope="col">Solicitante</th><th scope="col">Fecha</th><th scope="col">Motivo</th><th scope="col">Estado</th><th scope="col">Autorizador</th><th scope="col">Resolución</th><th scope="col">Observaciones</th><th scope="col">Acciones</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+        <dialog id="dialogo-archivo" class="dialogo-proyecto" aria-labelledby="titulo-archivo">
+          <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cancelar</button></form>
+          <h3 id="titulo-archivo"></h3>
+          <p id="obra-archivo"></p>
+          <dl id="dependencias-archivo" class="campos"></dl>
+          <form id="solicitar-archivo" hidden>
+            <label>Motivo<textarea name="motivo" maxlength="1000" required></textarea></label>
+            <label>Nombre exacto del proyecto<input name="confirmacion" maxlength="200" required></label>
+            <button type="submit" disabled>Enviar solicitud</button>
+          </form>
+          <form id="resolver-archivo" hidden>
+            <label>Observaciones<textarea name="observaciones" maxlength="1000" required></textarea></label>
+            <div class="barra"><button type="submit" value="APROBADA" disabled>Aprobar archivado</button><button type="submit" value="RECHAZADA" class="secundario" disabled>Rechazar solicitud</button></div>
+          </form>
+          <p id="estado-archivo" role="status"></p>
+        </dialog>
+
+        <dialog id="dialogo-proyecto" class="dialogo-proyecto" aria-label="Detalle del proyecto">
+          <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cerrar</button></form>
+          <p id="estado-detalle-proyecto" role="status"></p>
+        <section id="resumen-obra" aria-labelledby="titulo-resumen-obra" hidden>
+          <div class="encabezado-seguimiento">
+            <h2 id="titulo-resumen-obra"></h2>
+            <span id="estado-resumen-proyecto" class="estado-proyecto"></span>
+            <a href="#actividades">Gestionar actividades →</a>
+          </div>
+          <img id="foto-resumen-proyecto" class="foto-resumen-proyecto" alt="" hidden>
+          <dl id="ficha-resumen-proyecto" class="campos"></dl>
+          <section class="panel recursos-proyecto" aria-labelledby="titulo-recursos-proyecto">
+            <h3 id="titulo-recursos-proyecto">Recursos asociados</h3>
+            <p id="estado-recursos-proyecto" role="status"></p>
+            <dl id="recursos-proyecto" class="campos"></dl>
+          </section>
+          <a id="valorizaciones-proyecto" href="#finanzas" hidden>Ir a Valorizaciones →</a>
+          <dl class="indicadores-obra">
+            <div class="panel">
+              <dt>Avance general</dt>
+              <dd id="avance-resumen"></dd>
+              <progress id="barra-resumen" max="100" aria-label="Avance general"></progress>
+            </div>
+            <div class="panel">
+              <dt>Actividades</dt>
+              <dd id="total-actividades"></dd>
+            </div>
+            <div class="panel">
+              <dt>Completadas</dt>
+              <dd id="actividades-completadas"></dd>
+            </div>
+            <div class="panel"><dt>En ejecución</dt><dd id="actividades-en-ejecucion"></dd></div>
+            <div class="panel"><dt>Pendientes</dt><dd id="actividades-pendientes"></dd></div>
+          </dl>
+          <div id="grafico-actividades-proyecto" class="grafico-inicio" hidden><canvas aria-label="Avance por actividad" role="img"></canvas></div>
+          <div class="panel hoja-actividades">
+            <h3>Seguimiento de actividades</h3>
+            <p id="resumen-sin-actividades" hidden>Esta obra aún no tiene actividades.</p>
+            <div class="tabla">
+              <table id="tabla-seguimiento" hidden>
+                <thead><tr><th scope="col">Actividad</th><th scope="col">Estado</th><th scope="col">Avance</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        </dialog>
+        <dialog id="dialogo-alta-proyecto" class="dialogo-proyecto" aria-labelledby="titulo-alta-obra">
+          <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cancelar</button></form>
+          <form id="alta-obra" class="panel tarjeta-obra" aria-labelledby="titulo-alta-obra">
+            <h3 id="titulo-alta-obra">Nuevo proyecto</h3>
+            <p>El código se asigna al registrar el proyecto.</p>
+            <label>Nombre de obra<input name="nombre" maxlength="200" required></label>
+            <div class="campos" data-ficha-proyecto></div>
+            <label>Estado inicial
+              <select name="estado"><option value="PLANIFICADO">Planificado</option><option value="EN_EJECUCION">En ejecución</option></select>
+            </label>
+            <button type="submit">Registrar proyecto</button>
+            <p id="estado-obras" role="status"></p>
+          </form>
+        </dialog>
+          <dialog id="edicion-obra" class="dialogo-proyecto" aria-labelledby="titulo-edicion-proyecto">
+            <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cancelar</button></form>
+            <h3 id="titulo-edicion-proyecto">Editar proyecto</h3>
+            <form id="detalle-obra" class="campos" hidden>
+              <label>Nombre<input name="nombre" maxlength="200" required></label>
+              <label>Estado<select name="estado"><option value="PLANIFICADO">Planificado</option><option value="EN_EJECUCION">En ejecución</option><option value="FINALIZADO">Finalizado</option></select></label>
+              <label>Avance de la obra<output name="avance"></output></label>
+              <div class="campos ficha-edicion-proyecto" data-ficha-proyecto></div>
+              <button type="submit" class="secundario">Guardar cambios</button>
+            </form>
+            <p id="estado-seguimiento" role="status"></p>
+          </dialog>
+      </section>
+      <section id="actividades" aria-labelledby="titulo-actividades" tabindex="-1" hidden>
+        <header class="cabecera-proyectos cabecera-actividades">
+          <div><h2 id="titulo-actividades">Gestión de actividades</h2><p>Planificación, control y seguimiento del avance físico de las obras</p></div>
+          <button id="nueva-actividad" type="button" hidden><i data-lucide="plus" aria-hidden="true"></i>Nueva actividad</button>
+        </header>
+        <div class="panel seleccion-actividades">
+          <label>Proyecto<select id="obra-seguimiento"><option value="">Selecciona una obra</option></select></label>
+          <div><strong id="obra-actividades"></strong><br><span id="estado-obra-actividad"></span><br>
+            <span id="responsable-obra-actividad"></span>
+            <button type="button" id="detalle-obra-actividad" class="secundario" hidden>Ver proyecto</button>
+          </div>
+          <div><strong>Avance general de la obra</strong><br><span id="avance-obra-actividad">—</span>
+            <progress id="barra-obra-actividad" max="100" aria-label="Avance general de la obra"></progress>
+          </div>
+        </div>
+        <dl class="indicadores-obra indicadores-catalogo" id="indicadores-actividades">
+          <div class="panel"><i data-lucide="clipboard-list" aria-hidden="true"></i><dt>Total de actividades</dt><dd id="kpi-actividad-total">—</dd></div>
+          <div class="panel"><i data-lucide="clock" aria-hidden="true"></i><dt>Pendientes</dt><dd id="kpi-actividad-pendiente">—</dd></div>
+          <div class="panel"><i data-lucide="hard-hat" aria-hidden="true"></i><dt>En ejecución</dt><dd id="kpi-actividad-ejecucion">—</dd></div>
+          <div class="panel"><i data-lucide="circle-check" aria-hidden="true"></i><dt>Completadas</dt><dd id="kpi-actividad-completada">—</dd></div>
+        </dl>
+        <nav class="pestanas-proyectos" aria-label="Vistas de actividades">
+          <button type="button" data-vista-actividad="actividades-listado" aria-pressed="true"><i data-lucide="list" aria-hidden="true"></i>Actividades registradas</button>
+          <button type="button" data-vista-actividad="actividades-gantt" aria-pressed="false"><i data-lucide="chart-gantt" aria-hidden="true"></i>Cronograma</button>
+          <button type="button" data-vista-actividad="actividades-avances" aria-pressed="false"><i data-lucide="trending-up" aria-hidden="true"></i>Seguimiento de avances</button>
+          <button type="button" data-vista-actividad="actividades-historial" aria-pressed="false"><i data-lucide="history" aria-hidden="true"></i>Historial</button>
+        </nav>
+        <p id="estado-actividades" role="status"></p>
+        <div id="actividades-listado" class="distribucion-actividades">
+          <section class="panel listado-proyectos">
+            <h3>Actividades de la obra</h3>
+            <div class="barra encabezado-listado">
+              <label class="buscar-en-proyectos"><i data-lucide="search" aria-hidden="true"></i><input id="buscar-actividad" type="search" placeholder="Buscar actividad…" aria-label="Buscar por nombre o código"></label>
+              <select id="filtrar-actividad" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>Pendiente</option><option>En ejecución</option><option>Completada</option><option>Atrasada</option></select>
+            </div>
+            <div id="lista-actividades" class="tabla">
+              <table><thead><tr><th scope="col">Código</th><th scope="col">Actividad</th><th scope="col">Estado</th><th scope="col">Avance</th><th scope="col">Inicio</th><th scope="col">Fin programado</th><th scope="col">Responsable</th><th scope="col">Acciones</th></tr></thead><tbody></tbody></table>
+            </div>
+            <footer class="pie-catalogo-proyectos"><p id="contador-actividades" aria-live="polite"></p>
+              <nav id="paginacion-actividades" class="barra" aria-label="Páginas de actividades" hidden>
+                <button type="button" id="actividad-anterior" class="secundario">Anterior</button><span id="pagina-actividades"></span><button type="button" id="actividad-siguiente" class="secundario">Siguiente</button>
+              </nav>
+            </footer>
+          </section>
+          <aside class="resumen-lateral-actividades" aria-label="Resumen del seguimiento">
+            <section class="panel"><h3><i data-lucide="calendar-days" aria-hidden="true"></i>Próximos vencimientos</h3><ul id="actividad-urgentes"></ul></section>
+            <section class="panel"><h3><i data-lucide="clock" aria-hidden="true"></i>Últimos registros de avance</h3><ul id="actividad-recientes"></ul><button type="button" id="abrir-historial-actividad" class="secundario">Ver historial completo</button></section>
+          </aside>
+        </div>
+        <section id="actividades-gantt" class="panel" hidden>
+          <div class="barra"><h3>Cronograma de actividades</h3><label>Escala<select id="escala-actividad"><option value="mes">Meses</option><option value="semana">Semanas</option></select></label></div>
+          <div id="gantt-actividades" class="tabla"></div>
+        </section>
+        <section id="actividades-avances" class="panel" hidden><h3>Seguimiento de avances</h3><ul id="actividad-seguimiento" class="seguimiento-actividades"></ul></section>
+        <section id="actividades-historial" class="panel" hidden>
+          <h3>Historial de la obra</h3>
+          <div id="historial-actividades" class="tabla"></div>
+        </section>
+        <dialog id="dialogo-actividad" class="dialogo-proyecto" aria-labelledby="titulo-accion-actividad">
+          <form method="dialog" class="cerrar-dialogo"><button class="secundario">Cerrar</button></form>
+          <h3 id="titulo-accion-actividad"></h3>
+          <p id="contexto-accion-actividad"></p>
+          <dl id="ficha-detalle-actividad" class="campos"></dl>
+          <button type="button" id="recursos-actividad" class="secundario" hidden>Ver recursos de la obra</button>
+          <form id="alta-actividad" class="campos" hidden>
+            <label>Nombre de actividad<input name="nombre" maxlength="200" required></label>
+            <label>Responsable<input name="responsable" maxlength="150" required></label>
+            <label>Fecha de inicio<input type="date" name="inicio" required></label>
+            <label>Fin programado<input type="date" name="fin" required></label>
+            <label>Estado inicial<select name="iniciada"><option value="false">Pendiente</option><option value="true">En ejecución</option></select></label>
+            <label>Partida<input name="partida" maxlength="200"></label>
+            <label>Unidad<input name="unidad" maxlength="40"></label>
+            <label>Metrado programado<input type="number" name="metradoProgramado" min="0.001" step="0.001"></label>
+            <label class="ficha-edicion-proyecto">Descripción<textarea name="descripcion" maxlength="2000" required></textarea></label>
+            <button type="submit">Guardar actividad</button>
+          </form>
+          <form id="registrar-avance-actividad" class="campos" hidden>
+            <label>Fecha del avance<input type="date" name="fecha" required></label>
+            <label>Porcentaje actualizado<input type="number" name="avance" min="0" max="100" required></label>
+            <label class="ficha-edicion-proyecto">Trabajos realizados<textarea name="descripcion" maxlength="2000" required></textarea></label>
+            <label class="ficha-edicion-proyecto">Observaciones (obligatorias para corregir)<textarea name="observaciones" maxlength="2000"></textarea></label>
+            <label data-metrado-actividad>Metrado ejecutado acumulado<input type="number" name="metrado" min="0" step="0.001"></label>
+            <label>Evidencia opcional (JPEG o WebP, hasta 250 KB)<input type="file" name="evidencia" accept="image/jpeg,image/webp"></label>
+            <button type="submit">Registrar avance</button>
+          </form>
+          <form id="resolver-archivo-actividad" hidden>
+            <label id="etiqueta-archivo-actividad">Motivo u observaciones<textarea name="observaciones" maxlength="2000" required></textarea></label>
+            <div class="barra"><button type="submit" value="PENDIENTE">Enviar solicitud</button><button type="submit" value="APROBADA">Aprobar archivo</button><button type="submit" class="secundario" value="RECHAZADA">Rechazar</button></div>
+          </form>
+          <p id="estado-accion-actividad" role="status"></p>
+        </dialog>
+      </section>
+      <section id="finanzas" aria-labelledby="titulo-finanzas" tabindex="-1" hidden>
+        <nav class="pestanas-finanzas" aria-label="Secciones de Finanzas">
+          <button type="button" data-panel-finanzas="vista-valorizaciones" aria-pressed="true">Valorizaciones</button>
+          <button type="button" data-panel-finanzas="presupuestos-gastos" aria-pressed="false">Presupuestos y gastos</button>
+        </nav>
+        <section id="vista-valorizaciones" aria-labelledby="titulo-finanzas">
+        <div class="encabezado-modulo">
+          <h2 id="titulo-finanzas">Valorización de obra</h2>
+        </div>
+        <form id="valorizacion">
+          <div class="panel campos">
+            <label>Obra<select name="proyectoId" required><option value="">Selecciona una obra</option></select></label>
+            <label>Inicio del período<input name="inicioPeriodo" type="date" required></label>
+            <label>Fin del período<input name="finPeriodo" type="date" required></label>
+          </div>
+          <section class="panel" aria-labelledby="titulo-partidas">
+            <div class="barra">
+              <h3 id="titulo-partidas">Partidas ejecutadas</h3>
+              <button type="button" id="importar-metrados" class="secundario" hidden>Cargar metrados de actividades</button>
+              <button type="button" id="ejemplo" class="secundario">Cargar ejemplo</button>
+            </div>
+            <div class="tabla">
+              <table>
+                <thead><tr><th>Partida</th><th>Metrado ejecutado</th><th>Precio unitario (S/)</th><th>Importe</th><th></th></tr></thead>
+                <tbody id="partidas"></tbody>
+              </table>
+            </div>
+            <button type="button" id="agregar" class="secundario">+ Agregar partida</button>
+          </section>
+          <div class="panel barra total">
+            <div>Total del período <output id="total" aria-live="polite">Pendiente</output></div>
+            <div class="barra">
+              <button type="submit" id="calcular">Calcular valorización</button>
+              <button type="submit" id="guardar" class="secundario">Guardar valorización</button>
+            </div>
+          </div>
+          <p id="estado" role="status"></p>
+        </form>
+        <form id="consulta" class="panel barra" aria-label="Consultar valorización">
+          <label>Número de valorización<input name="registro" type="number" min="1" step="1" required></label>
+          <button type="submit" class="secundario">Consultar valorización</button>
+          <p id="estado-consulta" role="status"></p>
+        </form>
+        </section>
+      <section id="presupuestos-gastos" aria-labelledby="titulo-presupuesto" hidden>
+        <h2 id="titulo-presupuesto">Presupuestos y gastos</h2>
+        <div class="panel">
+          <label>Obra<select id="obra-finanzas"><option value="">Selecciona una obra</option></select></label>
+          <p id="presupuesto-vigente"></p>
+        </div>
+        <form id="revision-presupuesto" class="panel campos" hidden>
+          <label>Importe (S/)<input name="importe" type="number" min="0" step=".01" required></label>
+          <label>Motivo<input name="motivo" maxlength="300" required></label>
+          <button type="submit">Guardar versión</button>
+        </form>
+        <form id="registro-gasto" class="panel campos" hidden>
+          <label>Importe (S/)<input name="importe" type="number" min=".01" step=".01" required></label>
+          <label>Concepto<input name="concepto" maxlength="300" required></label>
+          <button type="submit">Registrar gasto</button>
+        </form>
+        <div id="movimientos-finanzas" class="panel" hidden></div>
+        <p id="estado-finanzas" role="status"></p>
+      </section>
+      </section>
+      <section id="almacen" aria-labelledby="titulo-almacen" tabindex="-1" hidden>
+        <h2 id="titulo-almacen">Control de inventario</h2>
+        <div class="panel campos filtros-almacen">
+          <label>Material<select id="material-stock"><option value="">Selecciona un material</option></select></label>
+          <label data-filtro-movimientos hidden>Obra<select id="filtro-obra-stock"><option value="">Todas las obras</option></select></label>
+          <label data-filtro-movimientos hidden>Desde<input type="date" id="filtro-desde-stock"></label>
+          <label data-filtro-movimientos hidden>Hasta<input type="date" id="filtro-hasta-stock"></label>
+        </div>
+        <dl class="indicadores-inventario">
+          <div class="panel"><dt>↓ Entradas del período</dt><dd id="entradas-stock">—</dd></div>
+          <div class="panel"><dt>↑ Salidas del período</dt><dd id="salidas-stock">—</dd></div>
+          <div class="panel"><dt>Stock actual</dt><dd id="existencias">—</dd></div>
+        </dl>
+        <div id="acciones-almacen" class="acciones-almacen" hidden>
+          <button type="button" data-movimiento="ENTRADA">↓ Registrar entrada</button>
+          <button type="button" data-movimiento="SALIDA">↑ Registrar salida</button>
+          <button type="button" id="nuevo-material" class="secundario">+ Nuevo material</button>
+        </div>
+        <form id="alta-material" class="panel barra" hidden>
+          <label>Material<input name="nombre" maxlength="150" required></label>
+          <label>Unidad<input name="unidad" maxlength="30" required></label>
+          <button type="submit">Registrar material</button>
+        </form>
+        <form id="movimiento-stock" class="panel campos" hidden>
+          <label>Movimiento<select name="tipo"><option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option></select></label>
+          <label>Cantidad<input name="cantidad" type="number" min=".001" step=".001" required></label>
+          <label>Obra<select name="proyectoId"><option value="">Sin obra</option></select></label>
+          <button type="submit">Registrar movimiento</button>
+        </form>
+        <div class="paneles-almacen">
+          <section class="panel inventario-almacen" aria-labelledby="titulo-inventario">
+            <div class="barra">
+              <h3 id="titulo-inventario">Inventario de materiales</h3>
+              <label>Buscar por nombre<input type="search" id="buscar-material"></label>
+              <label>Estado<select id="filtro-estado-stock"><option value="">Todos</option><option value="disponible">Disponible</option><option value="agotado">Agotado</option></select></label>
+            </div>
+            <div class="tabla">
+              <table><thead><tr><th scope="col">Material</th><th scope="col">Unidad</th><th scope="col">Stock</th><th scope="col">Estado</th></tr></thead>
+                <tbody id="inventario-materiales"></tbody>
+              </table>
+            </div>
+            <p id="inventario-vacio" hidden>No hay materiales para esta búsqueda.</p>
+          </section>
+          <section class="panel" id="panel-historial-stock" aria-labelledby="titulo-historial-stock" hidden>
+            <h3 id="titulo-historial-stock">Movimientos del material</h3>
+            <div id="historial-stock"></div>
+          </section>
+        </div>
+        <p id="estado-almacen" role="status"></p>
+      </section>
+      <section id="personal" aria-labelledby="titulo-personal" tabindex="-1" hidden>
+        <h2 id="titulo-personal">Personal</h2>
+        <div class="panel">
+          <label>Trabajador<select id="selector-trabajador"><option value="">Nuevo trabajador</option></select></label>
+          <form id="ficha-trabajador" class="campos">
+            <label>Nombres<input name="nombres" maxlength="100" required></label>
+            <label>Apellidos<input name="apellidos" maxlength="100" required></label>
+            <label>DNI<input name="dni" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required></label>
+            <label>Cargo<input name="cargo" maxlength="100" required></label>
+            <label>Estado<select name="activo"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+            <button type="submit">Guardar trabajador</button>
+          </form>
+        </div>
+        <form id="asignar-personal" class="panel campos">
+          <label>Trabajador<select name="trabajadorId" required><option value="">Selecciona un trabajador</option></select></label>
+          <label>Obra<select name="proyectoId" required><option value="">Selecciona una obra</option></select></label>
+          <label>Actividad<select name="actividadId"><option value="">Solo obra</option></select></label>
+          <button type="submit">Asignar trabajador</button>
+        </form>
+        <div id="asignaciones-personal" class="panel"></div>
+        <p id="estado-personal" role="status"></p>
+      </section>
+      <section id="maquinaria" aria-labelledby="titulo-maquinaria" tabindex="-1" hidden>
+        <h2 id="titulo-maquinaria">Maquinaria</h2>
+        <div class="panel">
+          <label>Equipo<select id="selector-equipo"><option value="">Nuevo equipo</option></select></label>
+          <form id="ficha-equipo" class="campos">
+            <label>Nombre<input name="nombre" maxlength="150" required></label>
+            <label>Estado<select name="estado">
+              <option value="DISPONIBLE">Disponible</option><option value="ASIGNADA">Asignada</option>
+              <option value="EN_MANTENIMIENTO">En mantenimiento</option><option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
+            </select></label>
+            <label>Obra<select name="proyectoId" disabled><option value="">Sin obra</option></select></label>
+            <button type="submit">Guardar equipo</button>
+          </form>
+        </div>
+        <p id="estado-maquinaria" role="status"></p>
+      </section>
+      <section id="reportes" aria-labelledby="titulo-reportes" tabindex="-1" hidden>
+        <h2 id="titulo-reportes">Reportes</h2>
+        <div class="panel">
+          <div class="barra">
+            <label>Tipo de reporte<select id="tipo-reporte"></select></label>
+            <button id="exportar-reporte" type="button" class="secundario" disabled>Descargar CSV</button>
+          </div>
+          <div class="tabla" id="datos-reporte"></div>
+          <p id="estado-reporte" role="status"></p>
+        </div>
+      </section>
+      <section id="usuarios" aria-labelledby="titulo-usuarios" tabindex="-1" hidden>
+        <h2 id="titulo-usuarios">Usuarios y roles</h2>
+        <form id="alta-usuario" class="panel campos">
+          <label>Usuario<input name="usuario" maxlength="64" required autocomplete="off"></label>
+          <label>Contraseña inicial<input name="clave" type="password" minlength="12" required autocomplete="new-password"></label>
+          <label>Rol<select name="rol" required></select></label>
+          <button type="submit">Crear cuenta</button>
+        </form>
+        <div id="cuentas" class="panel"></div>
+        <p id="estado-usuarios" role="status"></p>
+      </section>
+    </main>
+  </div>
+  <template id="campos-ficha-proyecto">
+    <label>Tipo de obra<input name="tipo" maxlength="80"></label>
+    <label>Cliente o propietario<input name="cliente" maxlength="150"></label>
+    <label>Ubicación<input name="ubicacion" maxlength="200"></label>
+    <label>Responsable de obra<input name="responsable" maxlength="150"></label>
+    <label>Fecha de inicio<input name="inicio" type="date"></label>
+    <label>Fecha estimada de finalización<input name="finEstimado" type="date"></label>
+    <label>Presupuesto contractual inicial (S/)<input name="presupuestoContractual" type="number" min="0" max="999999999999.99" step="0.01"></label>
+    <label class="ficha-edicion-proyecto">Descripción<textarea name="descripcion" maxlength="2000" rows="3"></textarea></label>
+    <label class="ficha-edicion-proyecto">Fotografía opcional (JPEG o WebP, hasta 250 KB)<input name="foto" type="file" accept="image/jpeg,image/webp"></label>
+  </template>
+  <template id="fila">
+    <tr>
+      <td><input name="partida" aria-label="Partida" required></td>
+      <td><input name="metradoEjecutado" aria-label="Metrado ejecutado" type="number" min="0" step="any" required></td>
+      <td><input name="precioUnitario" aria-label="Precio unitario" type="number" min="0" step="any" required></td>
+      <td><output>—</output></td>
+      <td><button type="button" class="secundario quitar">Quitar</button></td>
+    </tr>
+  </template>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · ConstructoraSys</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/lucide.min.js" defer></script>
+  <script src="/login.js" defer></script>
+</head>
+<body class="pagina-acceso">
+  <main class="acceso">
+    <section class="acceso-cuenta" aria-labelledby="titulo-acceso">
+      <div class="acceso-tarjeta">
+        <div class="marca"><span class="marca-icono" aria-hidden="true"></span><strong>Constructora<span>Sys</span></strong></div>
+        <header>
+          <h1 id="titulo-acceso">Iniciar sesión</h1>
+          <p>Accede al sistema de gestión de obras</p>
+        </header>
+        <form id="inicio-sesion" method="post" action="/login">
+          <div class="acceso-campo">
+            <label for="usuario-acceso"><i data-lucide="user-round" aria-hidden="true"></i>Usuario</label>
+            <input id="usuario-acceso" name="username" maxlength="64" autocomplete="username" placeholder="Ingresa tu usuario" required>
+          </div>
+          <div class="acceso-campo">
+            <label for="clave-acceso"><i data-lucide="lock-keyhole" aria-hidden="true"></i>Contraseña</label>
+            <div class="acceso-clave">
+              <input id="clave-acceso" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+              <button id="mostrar-clave" type="button" aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="clave-acceso">
+                <span class="icono-mostrar"><i data-lucide="eye" aria-hidden="true"></i></span>
+                <span class="icono-ocultar"><i data-lucide="eye-off" aria-hidden="true"></i></span>
+              </button>
+            </div>
+          </div>
+          <p id="estado-acceso" role="status" aria-live="polite"></p>
+          <button id="entrar-acceso" type="submit" disabled>
+            <i data-lucide="log-in" aria-hidden="true"></i>
+            <span class="carga-acceso" aria-hidden="true"></span>
+            <span id="texto-entrar">Entrar</span>
+          </button>
+        </form>
+      </div>
+    </section>
+    <section class="acceso-identidad" aria-labelledby="titulo-identidad">
+      <div class="marca"><span class="marca-icono" aria-hidden="true"></span><strong>Constructora<span>Sys</span></strong></div>
+      <div class="acceso-presentacion">
+        <h2 id="titulo-identidad">Gestión integral de obras de construcción</h2>
+        <p>Controla proyectos, actividades, recursos, costos y valorizaciones en un solo sistema.</p>
+        <ul class="acceso-capacidades">
+          <li><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>Control de proyectos</span></li>
+          <li><i data-lucide="boxes" aria-hidden="true"></i><span>Gestión de recursos</span></li>
+          <li><i data-lucide="database" aria-hidden="true"></i><span>Valorización de obras</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

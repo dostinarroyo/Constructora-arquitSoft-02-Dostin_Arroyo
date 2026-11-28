@@ -1,0 +1,836 @@
+openapi: 3.0.3
+info:
+  title: ConstructoraSys
+  version: 0.1.0
+servers:
+  - url: /
+paths:
+  /api/proyectos:
+    get:
+      summary: Listar obras registradas
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Catálogo de obras.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Obra'
+    post:
+      summary: Registrar una obra
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre]
+              properties:
+                nombre: {type: string, minLength: 1, maxLength: 200}
+                estado: {type: string, enum: [PLANIFICADO, EN_EJECUCION], default: PLANIFICADO}
+                ficha: {$ref: '#/components/schemas/FichaProyecto'}
+      responses:
+        "201":
+          description: Obra registrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Obra'
+        "400":
+          description: Nombre, ficha o estado inicial inválidos.
+        "403": {description: Se requiere el rol Proyectos.}
+        "409": {description: Ya existe una obra vigente con el mismo nombre.}
+  /api/proyectos/catalogo:
+    get:
+      summary: Listar fichas y seguimiento de obras vigentes
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Obras vigentes con avance físico y estado efectivo.
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SeguimientoProyecto'}}
+        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+  /api/proyectos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      summary: Consultar ficha, estado y avance de una obra
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Detalle de la obra con estado y avance.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SeguimientoProyecto'}
+        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "404": {description: Obra inexistente.}
+    put:
+      summary: Actualizar el nombre, estado y ficha de la obra
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, estado]
+              properties:
+                nombre: {type: string, maxLength: 200}
+                estado: {type: string, enum: [PLANIFICADO, EN_EJECUCION, FINALIZADO]}
+                ficha: {$ref: '#/components/schemas/FichaProyecto'}
+      responses:
+        "200":
+          description: Obra actualizada. Omitir la ficha o el importe conserva los datos previos correspondientes.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SeguimientoProyecto'}
+        "400": {description: Datos inválidos o estado incompatible con el avance físico.}
+        "403": {description: Se requiere el rol Proyectos.}
+        "404": {description: Obra inexistente o archivada.}
+        "409": {description: Ya existe una obra vigente con el mismo nombre.}
+  /api/proyectos/{id}/recursos:
+    get:
+      summary: Consultar recursos asociados a una obra
+      security: [{sesion: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200":
+          description: Cantidades de registros vinculados a la obra.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  movimientos: {type: integer, format: int64}
+                  asignacionesPersonal: {type: integer, format: int64}
+                  equiposAsignados: {type: integer, format: int64}
+        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "404": {description: Obra inexistente.}
+  /api/proyectos/archivo/solicitudes:
+    get:
+      summary: Consultar historial de solicitudes de archivado
+      description: Proyectos consulta sus solicitudes. Gerencia puede consultar todas.
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Historial de solicitudes.
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: '#/components/schemas/SolicitudArchivoProyecto'}}
+        "403": {description: Se requiere Proyectos o Gerencia.}
+    post:
+      summary: Solicitar el archivado de un proyecto vigente
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proyectoId, confirmacion, motivo]
+              properties:
+                proyectoId: {type: integer, format: int64}
+                confirmacion: {type: string, description: Nombre exacto de la obra.}
+                motivo: {type: string, maxLength: 1000}
+      responses:
+        "201":
+          description: Solicitud pendiente.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudArchivoProyecto'}
+        "400": {description: Confirmación o motivo inválidos.}
+        "403": {description: Se requiere Proyectos.}
+        "404": {description: Proyecto inexistente.}
+        "409": {description: Obra archivada o solicitud pendiente previa.}
+  /api/proyectos/archivo/solicitudes/{id}:
+    put:
+      summary: Autorizar o rechazar el archivo lógico
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, observaciones]
+              properties:
+                decision: {type: string, enum: [APROBADA, RECHAZADA]}
+                observaciones: {type: string, maxLength: 1000}
+      responses:
+        "200":
+          description: Solicitud resuelta.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SolicitudArchivoProyecto'}
+        "400": {description: Faltan datos de la decisión.}
+        "403": {description: Se requiere Gerencia.}
+        "404": {description: Solicitud inexistente.}
+        "409": {description: Decisión propia, ya resuelta, con dependencias abiertas o nombre cambiado.}
+  /api/proyectos/archivo/obras/{id}/dependencias:
+    get:
+      summary: Consultar cantidades de registros vinculados a una obra
+      security: [{sesion: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Cantidades de actividades, pendientes, movimientos, asignaciones, equipos asignados, gastos, presupuestos y valorizaciones.}
+        "403": {description: Se requiere Proyectos o Gerencia.}
+        "404": {description: Proyecto inexistente.}
+  /api/proyectos/{obra}/actividades:
+    parameters:
+      - name: obra
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      summary: Listar las actividades de una obra
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Actividades de la obra.}
+        "403": {description: Se requiere Proyectos, Gerencia, Personal o Revisión.}
+        "404": {description: Obra inexistente.}
+    post:
+      summary: Registrar una actividad
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre]
+              properties:
+                nombre: {type: string, maxLength: 200}
+                ficha: {$ref: '#/components/schemas/FichaActividad'}
+      responses:
+        "201": {description: Actividad creada con avance cero.}
+        "403": {description: Se requiere el rol Proyectos.}
+        "404": {description: Obra inexistente.}
+  /api/proyectos/{obra}/actividades/{actividad}:
+    parameters: &identificadoresActividad
+      - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      - {name: actividad, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      summary: Consultar ficha de actividad, incluido el estado del archivo
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Ficha y avance de la actividad.}
+        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "404": {description: Actividad inexistente para la obra.}
+    put:
+      summary: Editar ficha de actividad
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, ficha]
+              properties:
+                nombre: {type: string, maxLength: 200}
+                ficha: {$ref: '#/components/schemas/FichaActividad'}
+      responses:
+        "200": {description: Actividad editada.}
+        "400": {description: Ficha inválida.}
+        "403": {description: Se requiere Proyectos.}
+        "404": {description: Obra o actividad no operable.}
+        "409": {description: Partida o unidad con metrados registrados.}
+  /api/proyectos/{obra}/actividades/historial:
+    parameters:
+      - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+    get:
+      summary: Consultar altas, ediciones, avances, correcciones y archivo
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Eventos con fecha, actor, valores y evidencias.}
+        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "404": {description: Obra inexistente.}
+  /api/proyectos/{obra}/actividades/partidas:
+    parameters:
+      - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      - {name: desde, in: query, required: true, schema: {type: string, format: date}}
+      - {name: hasta, in: query, required: true, schema: {type: string, format: date}}
+    get:
+      summary: Consultar incrementos netos de metrado por partida y unidad
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Metrados del período, incluidos los ajustes negativos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    partida: {type: string}
+                    unidad: {type: string}
+                    metradoEjecutado: {type: number}
+        "400": {description: Período inválido.}
+        "403": {description: Se requiere Finanzas o Revisión.}
+        "404": {description: Obra inexistente.}
+  /api/proyectos/{obra}/actividades/{actividad}/archivo:
+    parameters: *identificadoresActividad
+    post:
+      summary: Solicitar el archivado de la actividad
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [observaciones]
+              properties:
+                observaciones: {type: string, maxLength: 2000}
+      responses:
+        "200": {description: Solicitud registrada.}
+        "400": {description: Se requiere un motivo.}
+        "403": {description: Se requiere Proyectos.}
+        "409": {description: Hay una solicitud pendiente.}
+    put:
+      summary: Resolver el archivado de la actividad
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, observaciones]
+              properties:
+                decision: {type: string, enum: [APROBADA, RECHAZADA]}
+                observaciones: {type: string, maxLength: 2000}
+      responses:
+        "200": {description: Decisión registrada.}
+        "400": {description: Decisión u observaciones inválidas.}
+        "403": {description: Se requiere Gerencia.}
+        "409": {description: Solicitud propia, resuelta o con dependencias.}
+  /api/proyectos/{obra}/actividades/{actividad}/avance:
+    put:
+      summary: Actualizar el avance de una actividad
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - name: obra
+          in: path
+          required: true
+          schema: {type: integer, format: int64}
+        - name: actividad
+          in: path
+          required: true
+          schema: {type: integer, format: int64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [avance]
+              properties:
+                avance: {type: integer, minimum: 0, maximum: 100}
+                fecha: {type: string, format: date}
+                descripcion: {type: string, maxLength: 2000}
+                observaciones: {type: string, maxLength: 2000, description: Obligatorias al corregir el porcentaje o metrado.}
+                metrado: {type: number, minimum: 0, multipleOf: 0.001}
+                evidencia: {type: string, nullable: true, description: URI de datos JPEG o WebP de hasta 250 KB.}
+      responses:
+        "200": {description: Actividad actualizada.}
+        "400": {description: Avance inválido.}
+        "403": {description: Se requiere el rol Proyectos.}
+        "404": {description: Actividad inexistente para la obra.}
+  /api/valorizaciones/calculo:
+    post:
+      summary: Calcular la valorización del período
+      security: [{sesion: [], csrf: []}]
+      description: Calcula el importe de las partidas enviadas y devuelve el desglose.
+      requestBody: &solicitud
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proyectoId, inicioPeriodo, finPeriodo, partidas]
+              properties:
+                proyectoId: {type: integer, format: int64, example: 1}
+                inicioPeriodo: {type: string, format: date, example: "2026-11-01"}
+                finPeriodo: {type: string, format: date, example: "2026-11-30"}
+                partidas:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [partida, metradoEjecutado, precioUnitario]
+                    properties:
+                      partida: {type: string, example: Partida en m²}
+                      metradoEjecutado: {type: number, minimum: 0, example: 10}
+                      precioUnitario: {type: number, minimum: 0, example: 25}
+      responses:
+        "200":
+          description: Desglose con importes decimales exactos representados como texto.
+          content:
+            application/json:
+              schema: &resultado
+                type: object
+                required: [proyectoId, inicioPeriodo, finPeriodo, partidas, importeTotal]
+                properties:
+                  proyectoId: {type: integer, format: int64}
+                  inicioPeriodo: {type: string, format: date}
+                  finPeriodo: {type: string, format: date}
+                  importeTotal: {type: string, example: "570"}
+                  partidas:
+                    type: array
+                    items:
+                      type: object
+                      required: [partida, metradoEjecutado, precioUnitario, importe]
+                      properties:
+                        partida: {type: string}
+                        metradoEjecutado: {type: string, example: "10"}
+                        precioUnitario: {type: string, example: "25"}
+                        importe: {type: string, example: "250"}
+        "400":
+          description: Datos inválidos o incompletos.
+        "401":
+          description: Sesión requerida.
+        "403":
+          description: Se requiere el rol Finanzas y un token CSRF válido.
+  /api/valorizaciones:
+    post:
+      summary: Calcular y guardar una valorización
+      security: [{sesion: [], csrf: []}]
+      requestBody: *solicitud
+      responses:
+        "201":
+          description: Valorización registrada.
+          headers:
+            Location:
+              description: Ruta para consultar el registro.
+              schema: {type: string, example: /api/valorizaciones/1}
+          content:
+            application/json:
+              schema: &registro
+                type: object
+                required: [id, valorizacion]
+                properties:
+                  id: {type: integer, format: int64}
+                  valorizacion: *resultado
+        "400":
+          description: Datos inválidos o incompletos.
+        "401":
+          description: Sesión requerida.
+        "403":
+          description: Se requiere el rol Finanzas y un token CSRF válido.
+  /api/valorizaciones/{id}:
+    get:
+      summary: Consultar una valorización por número
+      security: [{sesion: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, format: int64}
+      responses:
+        "200":
+          description: Valorización guardada y su desglose.
+          content:
+            application/json:
+              schema: *registro
+        "404":
+          description: Valorización inexistente.
+        "401":
+          description: Sesión requerida.
+        "403":
+          description: Se requiere el rol Finanzas.
+  /api/usuarios:
+    get:
+      summary: Listar usuarios y roles
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Cuentas sin contraseñas ni hashes.}
+        "403": {description: Se requiere Administración.}
+    post:
+      summary: Crear una cuenta operativa
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, clave, rol]
+              properties:
+                usuario: {type: string, minLength: 3, maxLength: 64}
+                clave: {type: string, format: password}
+                rol: {$ref: '#/components/schemas/RolOperativo'}
+      responses:
+        "201": {description: Cuenta creada.}
+        "400": {description: Entrada inválida.}
+        "403": {description: Se requiere Administración.}
+        "409": {description: Nombre de usuario duplicado.}
+  /api/usuarios/{usuario}:
+    put:
+      summary: Cambiar el rol y estado de una cuenta operativa
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - name: usuario
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rol, activa]
+              properties:
+                rol: {$ref: '#/components/schemas/RolOperativo'}
+                activa: {type: boolean}
+      responses:
+        "204": {description: Cuenta actualizada.}
+        "403": {description: Se requiere Administración.}
+        "404": {description: Cuenta operativa inexistente.}
+  /api/materiales:
+    get:
+      summary: Consultar materiales y existencias
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Catálogo y stock.}
+        "403": {description: Se requiere Almacén o Proyectos.}
+    post:
+      summary: Registrar material con stock inicial cero
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, unidad]
+              properties:
+                nombre: {type: string, maxLength: 150}
+                unidad: {type: string, maxLength: 30}
+      responses:
+        "201": {description: Material registrado.}
+        "403": {description: Se requiere Almacén.}
+  /api/materiales/{id}/movimientos:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      summary: Consultar el historial de un material
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Historial de entradas y salidas.}
+        "404": {description: Material inexistente.}
+    post:
+      summary: Registrar entrada o salida de material
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo, cantidad]
+              properties:
+                tipo: {type: string, enum: [ENTRADA, SALIDA]}
+                cantidad: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.001}
+                proyectoId: {type: integer, format: int64, nullable: true, description: Obligatorio en una salida.}
+      responses:
+        "201": {description: Movimiento registrado.}
+        "400": {description: Cantidad o referencia inválida.}
+        "403": {description: Se requiere Almacén.}
+        "409": {description: Stock insuficiente.}
+  /api/personal:
+    get:
+      summary: Consultar trabajadores según rol
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Personal recibe el DNI. Proyectos recibe una vista resumida.}
+        "403": {description: Se requiere Personal o Proyectos.}
+    post:
+      summary: Registrar un trabajador
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Trabajador'}
+      responses:
+        "201": {description: Trabajador registrado.}
+        "409": {description: DNI duplicado.}
+  /api/personal/{id}:
+    put:
+      summary: Actualizar la ficha de un trabajador
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, format: int64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Trabajador'}
+      responses:
+        "200": {description: Ficha actualizada.}
+        "403": {description: Se requiere Personal.}
+        "404": {description: Trabajador inexistente.}
+        "409": {description: DNI duplicado.}
+  /api/personal/asignaciones:
+    get:
+      summary: Listar asignaciones de trabajadores
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Asignaciones por obra o actividad.}
+        "403": {description: Se requiere Personal o Proyectos.}
+    post:
+      summary: Asignar un trabajador activo
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trabajadorId, proyectoId]
+              properties:
+                trabajadorId: {type: integer, format: int64}
+                proyectoId: {type: integer, format: int64}
+                actividadId: {type: integer, format: int64, nullable: true}
+      responses:
+        "201": {description: Asignación registrada.}
+        "400": {description: Referencia inválida o trabajador inactivo.}
+        "404": {description: Trabajador inexistente.}
+  /api/equipos:
+    get:
+      summary: Listar equipos con su estado vigente
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Catálogo de equipos.}
+        "403": {description: Se requiere Proyectos.}
+    post:
+      summary: Registrar equipo
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Equipo'}
+      responses:
+        "201": {description: Equipo registrado.}
+        "400": {description: Estado o proyecto inválido.}
+        "403": {description: Se requiere Proyectos.}
+  /api/equipos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      summary: Consultar detalle de un equipo
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Equipo, estado y obra asignada.}
+        "404": {description: Equipo inexistente.}
+    put:
+      summary: Actualizar el equipo y su asignación
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Equipo'}
+      responses:
+        "200": {description: Equipo actualizado.}
+        "400": {description: Estado o proyecto inválido.}
+        "404": {description: Equipo inexistente.}
+  /api/finanzas/obras/{obra}:
+    parameters: &parametroObra
+      - name: obra
+        in: path
+        required: true
+        schema: {type: integer, format: int64}
+    get:
+      summary: Consultar presupuesto vigente, versiones y gastos
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Consulta financiera de la obra.}
+        "403": {description: Se requiere Finanzas.}
+        "404": {description: Obra inexistente.}
+  /api/finanzas/obras/{obra}/presupuestos:
+    parameters: *parametroObra
+    post:
+      summary: Registrar una versión del presupuesto
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [importe, motivo]
+              properties:
+                importe: {type: number, minimum: 0, multipleOf: 0.01}
+                motivo: {type: string, maxLength: 300}
+      responses:
+        "201": {description: Nueva versión vigente del presupuesto.}
+        "400": {description: Importe o motivo inválido.}
+        "404": {description: Obra inexistente.}
+  /api/finanzas/obras/{obra}/gastos:
+    parameters: *parametroObra
+    post:
+      summary: Registrar un gasto de obra
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [importe, concepto]
+              properties:
+                importe: {type: number, minimum: 0, exclusiveMinimum: true, multipleOf: 0.01}
+                concepto: {type: string, maxLength: 300}
+      responses:
+        "201": {description: Gasto registrado.}
+        "400": {description: Importe o concepto inválido.}
+        "404": {description: Obra inexistente.}
+  /api/reportes:
+    get:
+      summary: Enumerar los reportes disponibles para el rol
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Tipos de reporte disponibles.}
+        "403": {description: El rol no tiene acceso a reportes.}
+  /api/reportes/{nombre}:
+    parameters:
+      - name: nombre
+        in: path
+        required: true
+        schema: {type: string, enum: [proyectos, materiales, personal, maquinaria, finanzas]}
+    get:
+      summary: Obtener la vista de un reporte correspondiente al rol
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Cabeceras y filas del reporte.}
+        "403": {description: Reporte restringido para el rol.}
+        "404": {description: Tipo de reporte inexistente.}
+  /api/reportes/panel:
+    get:
+      summary: Consultar los indicadores de Gerencia
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Indicadores consolidados.}
+        "403": {description: Se requiere Gerencia.}
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Iniciar sesión en el navegador.
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+      description: Obtener el token de la sesión en /sesion/csrf.
+  schemas:
+    SolicitudArchivoProyecto:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        proyectoId: {type: integer, format: int64}
+        proyecto: {type: string}
+        solicitante: {type: string}
+        fechaSolicitud: {type: string, format: date-time}
+        motivo: {type: string}
+        estado: {type: string, enum: [PENDIENTE, APROBADA, RECHAZADA]}
+        autorizador: {type: string, nullable: true}
+        fechaResolucion: {type: string, format: date-time, nullable: true}
+        observaciones: {type: string, nullable: true}
+    FichaActividad:
+      type: object
+      required: [descripcion, responsable, inicio, fin]
+      properties:
+        descripcion: {type: string, maxLength: 2000}
+        responsable: {type: string, maxLength: 150}
+        inicio: {type: string, format: date}
+        fin: {type: string, format: date}
+        iniciada: {type: boolean, default: false}
+        partida: {type: string, nullable: true, maxLength: 200}
+        unidad: {type: string, nullable: true, maxLength: 40}
+        metradoProgramado: {type: number, nullable: true, minimum: 0.001, multipleOf: 0.001}
+    FichaProyecto:
+      type: object
+      required: [tipo, cliente, ubicacion, inicio, finEstimado, responsable, descripcion]
+      properties:
+        tipo: {type: string, maxLength: 80}
+        cliente: {type: string, maxLength: 150}
+        ubicacion: {type: string, maxLength: 200}
+        inicio: {type: string, format: date}
+        finEstimado: {type: string, format: date}
+        responsable: {type: string, maxLength: 150}
+        descripcion: {type: string, maxLength: 2000}
+        presupuestoContractual:
+          type: number
+          minimum: 0
+          maximum: 999999999999.99
+          multipleOf: 0.01
+          nullable: true
+          description: Presupuesto contractual inicial en soles.
+        foto:
+          type: string
+          nullable: true
+          description: URI de datos JPEG o WebP. Hasta 250 KB de contenido binario.
+    SeguimientoProyecto:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        nombre: {type: string}
+        estado: {type: string, enum: [PLANIFICADO, EN_EJECUCION, FINALIZADO]}
+        avance: {type: integer, minimum: 0, maximum: 100}
+        archivado: {type: boolean}
+        ficha:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/FichaProyecto'
+    RolOperativo:
+      type: string
+      enum: [GERENCIA, PROYECTOS, ALMACEN, PERSONAL, FINANZAS]
+    Trabajador:
+      type: object
+      required: [nombres, apellidos, dni, cargo, activo]
+      properties:
+        nombres: {type: string, maxLength: 100}
+        apellidos: {type: string, maxLength: 100}
+        dni: {type: string, pattern: '^[0-9]{8}$'}
+        cargo: {type: string, maxLength: 100}
+        activo: {type: boolean}
+    Equipo:
+      type: object
+      required: [nombre, estado]
+      properties:
+        nombre: {type: string, maxLength: 150}
+        estado: {type: string, enum: [DISPONIBLE, ASIGNADA, EN_MANTENIMIENTO, FUERA_DE_SERVICIO]}
+        proyectoId: {type: integer, format: int64, nullable: true}
+    Obra:
+      type: object
+      required: [id, nombre]
+      properties:
+        id: {type: integer, format: int64}
+        nombre: {type: string}
