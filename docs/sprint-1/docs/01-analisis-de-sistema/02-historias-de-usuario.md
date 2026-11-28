@@ -25,6 +25,15 @@ Describir las principales necesidades de los usuarios del sistema para la gesti�
 | **HU15** | Como responsable financiero, quiero registrar y consultar los gastos realizados en cada proyecto, para mantener el seguimiento de los costos de la obra. |
 | **HU16** | Como gerente general o responsable de proyectos, almacén, personal o finanzas, quiero consultar y generar únicamente los reportes autorizados para mi rol, para dar seguimiento a mi área sin acceder a información restringida de otras áreas. |
 
+### Ampliación del Sprint 2
+
+| Historia | Descripción |
+|---|---|
+| **HU17** | Como responsable de Proyectos, quiero solicitar el archivado de una obra y consultar mi solicitud para que la decisión quede registrada. |
+| **HU18** | Como gerente general, quiero revisar las dependencias y resolver las solicitudes de archivo para retirar obras de la operación conservando su historial. |
+
+[RF17 y criterios de aceptación](../../../../sprint-2/docs/sdd/gestion-profesional-proyectos.md#rf17-archivado-con-autorización)
+
 ## Observación
 
 Estas historias representan las principales necesidades funcionales de los usuarios de la empresa constructora y sirven como base para la identificación y definición de los requisitos funcionales del sistema.
