@@ -477,6 +477,67 @@ paths:
         "400": {description: Entrada inválida.}
         "403": {description: Se requiere Administración.}
         "409": {description: Nombre de usuario duplicado.}
+  /api/usuarios/gestion:
+    get:
+      summary: Consultar perfiles, indicadores y roles desde Administración
+      security: [{sesion: []}]
+      parameters:
+        - {name: texto, in: query, schema: {type: string, maxLength: 160}}
+        - {name: rol, in: query, schema: {type: string}}
+        - {name: activa, in: query, schema: {type: boolean}}
+        - {name: pagina, in: query, schema: {type: integer, minimum: 1, default: 1}}
+      responses:
+        "200": {description: Indicadores globales y página de diez cuentas.}
+        "403": {description: Acceso reservado a Administración.}
+  /api/usuarios/auditoria:
+    get:
+      summary: Consultar eventos de auditoría en orden descendente
+      security: [{sesion: []}]
+      parameters:
+        - {name: antes, in: query, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Hasta veinte eventos anteriores al identificador indicado.}
+        "403": {description: Acceso reservado a Administración.}
+  /api/usuarios/{usuario}/perfil:
+    put:
+      summary: Editar el perfil y el rol asignado
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: usuario, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rol]
+              properties:
+                rol: {type: string}
+                nombres: {type: string, maxLength: 160, nullable: true}
+                correo: {type: string, format: email, maxLength: 254, nullable: true}
+      responses:
+        "204": {description: Perfil actualizado.}
+        "403": {description: Acceso reservado a Administración.}
+        "404": {description: Cuenta inexistente o cambio de rol protegido.}
+  /api/usuarios/{usuario}/clave:
+    put:
+      summary: Restablecer contraseña e invalidar las sesiones anteriores
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: usuario, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clave]
+              properties:
+                clave: {type: string, format: password, minLength: 12, maxLength: 72}
+      responses:
+        "204": {description: Contraseña actualizada.}
+        "403": {description: Acceso reservado a Administración.}
+        "404": {description: Cuenta inexistente.}
   /api/usuarios/{usuario}:
     put:
       summary: Cambiar el rol y estado de una cuenta operativa
@@ -581,6 +642,34 @@ paths:
       responses:
         "200": {description: Lista de pares material y movimiento para la obra.}
         "403": {description: Se requiere Almacén, Finanzas o Revisión.}
+  /api/materiales/consumo/{obra}:
+    get:
+      summary: Consultar entregas netas por material y período de operación
+      description: Incluye entregas y devoluciones. Para movimientos históricos sin fecha de operación se usa la fecha de registro en Lima.
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+        - {name: desde, in: query, description: Fecha inicial inclusiva., schema: {type: string, format: date}}
+        - {name: hasta, in: query, description: Fecha final inclusiva., schema: {type: string, format: date}}
+      responses:
+        "200":
+          description: Totales por material. El neto equivale a entregado menos devuelto.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [materialId, nombre, unidad, entregado, devuelto, neto]
+                  properties:
+                    materialId: {type: integer, format: int64}
+                    nombre: {type: string}
+                    unidad: {type: string}
+                    entregado: {type: number}
+                    devuelto: {type: number}
+                    neto: {type: number}
+        "400": {description: Fechas inválidas o período invertido.}
+        "403": {description: Se requiere Almacén o Revisión.}
   /api/materiales/{id}/movimientos:
     parameters:
       - name: id
@@ -628,8 +717,8 @@ paths:
       summary: Consultar trabajadores según rol
       security: [{sesion: []}]
       responses:
-        "200": {description: Personal recibe el DNI. Proyectos recibe una vista resumida.}
-        "403": {description: Se requiere Personal o Proyectos.}
+        "200": {description: "Personal recibe ficha y remuneración. Proyectos y Revisión reciben una vista sin DNI, contacto, fecha de ingreso ni tarifa."}
+        "403": {description: "Se requiere Personal, Proyectos o Revisión."}
     post:
       summary: Registrar un trabajador
       security: [{sesion: [], csrf: []}]
@@ -656,7 +745,8 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/Trabajador'}
       responses:
-        "200": {description: Ficha actualizada.}
+        "200": {description: Ficha actualizada. La desactivación cierra asignaciones vigentes y programadas.}
+        "400": {description: Ficha inválida o desactivación sin motivo.}
         "403": {description: Se requiere Personal.}
         "404": {description: Trabajador inexistente.}
         "409": {description: DNI duplicado.}
@@ -665,8 +755,8 @@ paths:
       summary: Listar asignaciones de trabajadores
       security: [{sesion: []}]
       responses:
-        "200": {description: Asignaciones por obra o actividad.}
-        "403": {description: Se requiere Personal o Proyectos.}
+        "200": {description: "Asignaciones con nombres de obra y actividad, fechas y motivo de cierre."}
+        "403": {description: "Se requiere Personal, Proyectos o Revisión."}
     post:
       summary: Asignar un trabajador activo
       security: [{sesion: [], csrf: []}]
@@ -681,17 +771,123 @@ paths:
                 trabajadorId: {type: integer, format: int64}
                 proyectoId: {type: integer, format: int64}
                 actividadId: {type: integer, format: int64, nullable: true}
+                inicio: {type: string, format: date, description: Por defecto usa la fecha de Lima.}
+                finEstimado: {type: string, format: date, nullable: true}
+                funcion: {type: string, maxLength: 150}
+                observaciones: {type: string, maxLength: 1000}
+                reemplaza: {type: integer, format: int64, description: Asignación a cerrar en la misma transacción.}
+                motivo: {type: string, maxLength: 300, description: Obligatorio al reasignar.}
       responses:
         "201": {description: Asignación registrada.}
         "400": {description: Referencia inválida o trabajador inactivo.}
         "404": {description: Trabajador inexistente.}
+        "409": {description: "Asignación duplicada, superpuesta o reemplazo incompatible."}
+  /api/personal/asignaciones/{id}/finalizacion:
+    post:
+      summary: Finalizar o cancelar una asignación conservando su historial
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo: {type: string, minLength: 1, maxLength: 300}
+      responses:
+        "204": {description: Cierre registrado con la fecha de Lima.}
+        "400": {description: Motivo inválido.}
+        "403": {description: Se requiere Personal o Proyectos.}
+        "404": {description: Asignación inexistente.}
+        "409": {description: Asignación ya finalizada.}
+  /api/personal/catalogo:
+    get:
+      summary: Listar cargos y especialidades
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Opciones del catálogo con su estado.}
+        "403": {description: Se requiere Personal.}
+    put:
+      summary: Crear una opción o cambiar su vigencia
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo, nombre, activa]
+              properties:
+                tipo: {type: string, enum: [CARGO, ESPECIALIDAD]}
+                nombre: {type: string, minLength: 1, maxLength: 100}
+                activa: {type: boolean}
+      responses:
+        "204": {description: Opción guardada.}
+        "403": {description: Se requiere Personal.}
+  /api/personal/asistencia:
+    get:
+      summary: Consultar asistencia de una obra y fecha
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: query, required: true, schema: {type: integer, format: int64}}
+        - {name: fecha, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        "200": {description: Jornadas registradas.}
+        "403": {description: Se requiere Personal.}
+    post:
+      summary: Registrar asistencia y calcular el costo de la jornada
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [trabajadorId, proyectoId, fecha, estado]
+              properties:
+                trabajadorId: {type: integer, format: int64}
+                proyectoId: {type: integer, format: int64}
+                fecha: {type: string, format: date}
+                estado: {type: string, enum: [PRESENTE, AUSENTE, PERMISO, DESCANSO]}
+                horas: {type: number, minimum: 0, maximum: 24, description: Positivas para presente y cero en los demás estados.}
+                observaciones: {type: string, maxLength: 1000}
+      responses:
+        "201": {description: Jornada registrada.}
+        "400": {description: Datos inválidos o falta de asignación para esa jornada.}
+        "403": {description: Se requiere Personal.}
+        "409": {description: Ya existe asistencia para ese trabajador y fecha.}
+  /api/personal/costos/{obra}:
+    get:
+      summary: Consultar el costo agregado de mano de obra
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+        - {name: desde, in: query, schema: {type: string, format: date}}
+        - {name: hasta, in: query, schema: {type: string, format: date}}
+      responses:
+        "200":
+          description: Costo en soles y jornadas presentes con y sin tarifa registrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  proyectoId: {type: integer, format: int64}
+                  jornadasPresentes: {type: integer, format: int64}
+                  pendientes: {type: integer, format: int64}
+                  total: {type: number}
+        "400": {description: Período inválido.}
+        "403": {description: Se requiere Personal o Finanzas.}
   /api/equipos:
     get:
       summary: Listar equipos con su estado vigente
       security: [{sesion: []}]
       responses:
         "200": {description: Catálogo de equipos.}
-        "403": {description: Se requiere Proyectos.}
+        "403": {description: Se requiere Proyectos o Revisión.}
     post:
       summary: Registrar equipo
       security: [{sesion: [], csrf: []}]
@@ -714,7 +910,7 @@ paths:
       summary: Consultar detalle de un equipo
       security: [{sesion: []}]
       responses:
-        "200": {description: Equipo, estado y obra asignada.}
+        "200": {description: "Equipo, ficha, estado y obra asignada."}
         "404": {description: Equipo inexistente.}
     put:
       summary: Actualizar el equipo y su asignación
@@ -728,6 +924,285 @@ paths:
         "200": {description: Equipo actualizado.}
         "400": {description: Estado o proyecto inválido.}
         "404": {description: Equipo inexistente.}
+        "409": {description: Equipo desactivado o asignación incompatible.}
+  /api/equipos/historial:
+    get:
+      summary: Consultar la bitácora de equipos
+      description: Incluye asignaciones, utilización, mantenimientos y bajas. La apertura puede estar vacía en registros heredados.
+      security: [{sesion: []}]
+      responses:
+        "200":
+          description: Eventos de maquinaria.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/EventoEquipo'}
+        "403": {description: Se requiere Proyectos o Revisión.}
+  /api/equipos/{id}/operaciones:
+    post:
+      summary: Registrar una operación de maquinaria
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accion]
+              properties:
+                accion: {type: string, enum: [ASIGNAR, FINALIZAR_ASIGNACION, UTILIZAR, PREVENTIVO, CORRECTIVO, FINALIZAR_MANTENIMIENTO, DESACTIVAR]}
+                proyectoId: {type: integer, format: int64, description: Obligatorio al asignar.}
+                fecha: {type: string, format: date, description: Obligatoria para utilización.}
+                horas: {type: number, minimum: 0.01, maximum: 24, description: Obligatorias para utilización.}
+                costo: {type: number, minimum: 0, description: Importe en soles obligatorio para utilización.}
+                nota: {type: string, maxLength: 1000, description: "Obligatoria en los mantenimientos, cierres y bajas."}
+      responses:
+        "200": {description: Operación registrada y estado del equipo actualizado.}
+        "400": {description: Datos inválidos u obra no operable.}
+        "403": {description: Se requiere Proyectos.}
+        "404": {description: Equipo inexistente.}
+        "409": {description: Estado incompatible o máximo diario de horas superado.}
+  /api/finanzas/gestion/obras/{obra}/resumen:
+    get:
+      summary: "Consultar indicadores financieros de obra"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas o Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/obras/{obra}/presupuestos:
+    get:
+      summary: "Consultar partidas y versiones contractuales"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas o Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+    post:
+      summary: "Publicar una nueva versión contractual"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ContratoFinanciero'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/obras/{obra}/gastos:
+    get:
+      summary: "Consultar gastos adicionales"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas o Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+    post:
+      summary: "Registrar un gasto adicional independiente"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GastoFinanciero'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/obras/{obra}/pagos:
+    get:
+      summary: "Consultar pagos y referencias de la obra"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas o Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/obras/{obra}/prevision:
+    get:
+      summary: "Cargar ejecuciones disponibles y calcular con los precios del contrato"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
+        - {name: inicio, in: query, required: true, schema: {type: string, format: date}}
+        - {name: fin, in: query, required: true, schema: {type: string, format: date}}
+        - {name: excepto, in: query, required: false, schema: {type: integer}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/legadas:
+    get:
+      summary: "Consultar registros del cálculo histórico"
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas o Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones:
+    get:
+      summary: "Listar expedientes y estado de cobro"
+      security: [{sesion: []}]
+      parameters:
+        - {name: obra, in: query, required: false, schema: {type: integer}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+    post:
+      summary: "Guardar borrador reservando las ejecuciones"
+      security: [{sesion: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BorradorFinanciero'}
+      responses:
+        "201": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}:
+    get:
+      summary: "Consultar partidas, auditoría y pagos"
+      security: [{sesion: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+    put:
+      summary: "Editar un borrador o subsanar un expediente observado"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BorradorFinanciero'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}/enviar:
+    post:
+      summary: "Enviar a revisión"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}/observar:
+    post:
+      summary: "Observar un expediente pendiente con motivo"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DecisionFinanciera'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Revisión."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}/resolver:
+    post:
+      summary: "Aprobar o anular un expediente"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DecisionFinanciera'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Gerencia."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}/pagos:
+    post:
+      summary: "Registrar pago parcial o total contra el saldo aprobado"
+      security: [{sesion: [], csrf: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PagoFinanciero'}
+      responses:
+        "200": {description: Operación completada.}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
+  /api/finanzas/gestion/valorizaciones/{id}/pdf:
+    get:
+      summary: "Descargar documento PDF de valorización"
+      security: [{sesion: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      responses:
+        "200":
+          description: Documento PDF.
+          content:
+            application/pdf:
+              schema: {type: string, format: binary}
+        "400": {description: Datos o referencias inválidos.}
+        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "404": {description: Expediente inexistente.}
+        "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/obras/{obra}:
     parameters: &parametroObra
       - name: obra
@@ -806,7 +1281,115 @@ paths:
       responses:
         "200": {description: Indicadores consolidados.}
         "403": {description: Se requiere Gerencia.}
+  /api/reportes/centro:
+    get:
+      summary: Listar categorías, filtros y obras autorizados
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Catálogo de categorías con sus filtros y obras consultables.}
+        "403": {description: La sesión carece de acceso a reportes.}
+  /api/reportes/centro/{tipoReporte}:
+    parameters:
+      - $ref: '#/components/parameters/TipoReporte'
+      - $ref: '#/components/parameters/ReporteObra'
+      - $ref: '#/components/parameters/ReporteDesde'
+      - $ref: '#/components/parameters/ReporteHasta'
+      - $ref: '#/components/parameters/ReporteEstado'
+      - $ref: '#/components/parameters/ReporteCategoria'
+      - $ref: '#/components/parameters/ReporteResponsable'
+    get:
+      summary: Generar una página del reporte con indicadores y series
+      security: [{sesion: []}]
+      parameters:
+        - name: pagina
+          in: query
+          schema: {type: integer, minimum: 1, default: 1}
+        - name: tamano
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 100, default: 8}
+      responses:
+        "200": {description: Columnas, filas, paginación e indicadores del conjunto filtrado.}
+        "400": {description: Paginación o filtros inválidos.}
+        "403": {description: Categoría restringida para el rol.}
+        "404": {description: Categoría inexistente.}
+  /api/reportes/centro/{tipoReporte}/exportaciones/{formato}:
+    parameters:
+      - $ref: '#/components/parameters/TipoReporte'
+      - $ref: '#/components/parameters/ReporteObra'
+      - $ref: '#/components/parameters/ReporteDesde'
+      - $ref: '#/components/parameters/ReporteHasta'
+      - $ref: '#/components/parameters/ReporteEstado'
+      - $ref: '#/components/parameters/ReporteCategoria'
+      - $ref: '#/components/parameters/ReporteResponsable'
+      - name: formato
+        in: path
+        required: true
+        schema: {type: string, enum: [csv, excel, pdf]}
+    get:
+      summary: Exportar el conjunto filtrado con un máximo de 5000 filas
+      security: [{sesion: []}]
+      parameters:
+        - name: impresion
+          in: query
+          description: Abrir el PDF en el visor del navegador.
+          schema: {type: boolean, default: false}
+      responses:
+        "200":
+          description: Documento del reporte. El formato Excel usa SpreadsheetML.
+          content:
+            text/csv:
+              schema: {type: string}
+            application/vnd.ms-excel:
+              schema: {type: string, format: binary}
+            application/pdf:
+              schema: {type: string, format: binary}
+        "400": {description: Filtros o formato inválidos, o límite de exportación excedido.}
+        "403": {description: Categoría restringida para el rol.}
+        "404": {description: Categoría inexistente.}
+  /api/reportes/centro/valorizaciones/{id}/partidas:
+    get:
+      summary: Consultar partidas del expediente de valorización
+      security: [{sesion: []}]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, format: int64, minimum: 1}
+      responses:
+        "200": {description: Identificación, período y partidas contractuales del expediente.}
+        "403": {description: El rol carece de acceso a valorizaciones.}
+        "404": {description: Expediente inexistente.}
 components:
+  parameters:
+    TipoReporte:
+      name: tipoReporte
+      in: path
+      required: true
+      schema: {type: string, enum: [proyectos, actividades, materiales, personal, maquinaria, finanzas, valorizaciones]}
+    ReporteObra:
+      name: obra
+      in: query
+      schema: {type: integer, format: int64, minimum: 1}
+    ReporteDesde:
+      name: desde
+      in: query
+      schema: {type: string, format: date}
+    ReporteHasta:
+      name: hasta
+      in: query
+      schema: {type: string, format: date}
+    ReporteEstado:
+      name: estado
+      in: query
+      schema: {type: string, maxLength: 150}
+    ReporteCategoria:
+      name: categoria
+      in: query
+      schema: {type: string, maxLength: 150}
+    ReporteResponsable:
+      name: responsable
+      in: query
+      schema: {type: string, maxLength: 150}
   securitySchemes:
     sesion:
       type: apiKey
@@ -901,6 +1484,63 @@ components:
         dni: {type: string, pattern: '^[0-9]{8}$'}
         cargo: {type: string, maxLength: 100}
         activo: {type: boolean}
+        celular: {type: string, maxLength: 24, nullable: true}
+        especialidad: {type: string, maxLength: 100, nullable: true}
+        ingreso: {type: string, format: date, nullable: true}
+        modalidad: {type: string, enum: [JORNADA, HORA, MENSUAL], nullable: true}
+        tarifa: {type: number, minimum: 0.01, nullable: true}
+        motivo: {type: string, maxLength: 300, description: Obligatorio al desactivar un trabajador activo.}
+    ContratoFinanciero:
+      type: object
+      required: [motivo, partidas]
+      properties:
+        motivo: {type: string, maxLength: 300}
+        partidas:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            type: object
+            required: [actividadId, codigo, descripcion, unidad, contractual, precio]
+            properties:
+              actividadId: {type: integer, format: int64}
+              codigo: {type: string}
+              descripcion: {type: string}
+              unidad: {type: string}
+              contractual: {type: number, minimum: 0.001}
+              precio: {type: number, minimum: 0}
+    BorradorFinanciero:
+      type: object
+      required: [obra, inicio, fin]
+      properties:
+        obra: {type: integer, format: int64}
+        inicio: {type: string, format: date}
+        fin: {type: string, format: date}
+        observaciones: {type: string, maxLength: 1000}
+    GastoFinanciero:
+      type: object
+      required: [fecha, categoria, concepto, importe, referencia, independiente]
+      properties:
+        fecha: {type: string, format: date}
+        categoria: {type: string, enum: [TRANSPORTE, SERVICIOS, COMBUSTIBLE, ADMINISTRACION, OTROS]}
+        concepto: {type: string, maxLength: 300}
+        importe: {type: number, minimum: 0.01}
+        referencia: {type: string, maxLength: 120}
+        independiente: {type: boolean, enum: [true]}
+    PagoFinanciero:
+      type: object
+      required: [fecha, importe, medio, referencia]
+      properties:
+        fecha: {type: string, format: date}
+        importe: {type: number, minimum: 0.01}
+        medio: {type: string, maxLength: 60}
+        referencia: {type: string, maxLength: 120}
+        observaciones: {type: string, maxLength: 1000}
+    DecisionFinanciera:
+      type: object
+      properties:
+        accion: {type: string, enum: [APROBAR, ANULAR], description: Obligatoria en resolver.}
+        motivo: {type: string, maxLength: 1000, description: Obligatorio para observar y anular.}
     Equipo:
       type: object
       required: [nombre, estado]
@@ -908,6 +1548,37 @@ components:
         nombre: {type: string, maxLength: 150}
         estado: {type: string, enum: [DISPONIBLE, ASIGNADA, EN_MANTENIMIENTO, FUERA_DE_SERVICIO]}
         proyectoId: {type: integer, format: int64, nullable: true}
+        desactivado: {type: boolean, readOnly: true}
+        ficha:
+          type: object
+          nullable: true
+          properties:
+            tipo: {type: string, maxLength: 100}
+            marca: {type: string, maxLength: 100}
+            modelo: {type: string, maxLength: 100}
+            capacidad: {type: number, minimum: 0.001}
+            unidad: {type: string, maxLength: 30}
+            propiedad: {type: string, enum: [PROPIA, ALQUILADA]}
+            observaciones: {type: string, maxLength: 1000}
+    EventoEquipo:
+      type: object
+      properties:
+        id: {type: integer, format: int64}
+        equipoId: {type: integer, format: int64}
+        equipo: {type: string}
+        tipo: {type: string, enum: [ASIGNACION, UTILIZACION, PREVENTIVO, CORRECTIVO, MANTENIMIENTO, BAJA]}
+        proyectoId: {type: integer, format: int64, nullable: true}
+        obra: {type: string, nullable: true}
+        asignacionId: {type: integer, format: int64, nullable: true}
+        apertura: {type: string, format: date-time, nullable: true}
+        cierre: {type: string, format: date-time, nullable: true}
+        fecha: {type: string, format: date, nullable: true}
+        horas: {type: number, nullable: true}
+        costo: {type: number, nullable: true}
+        nota: {type: string, nullable: true}
+        usuario: {type: string, nullable: true}
+        motivoCierre: {type: string, nullable: true}
+        usuarioCierre: {type: string, nullable: true}
     Obra:
       type: object
       required: [id, nombre]

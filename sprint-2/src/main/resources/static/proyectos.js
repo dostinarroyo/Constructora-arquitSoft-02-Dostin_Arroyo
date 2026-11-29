@@ -386,7 +386,10 @@ async function cargarRecursosProyecto(ruta, consulta) {
 document.querySelector('#valorizaciones-proyecto').addEventListener('click', () => {
   selectorObra.value = obraSeguimiento.value;
   limpiarResultado();
-  document.querySelector('[data-panel-finanzas="vista-valorizaciones"]').click();
+  document.querySelector('[data-fin-vista="valorizaciones"]').click();
+  const filtro = document.querySelector('#fin-filtro-obra');
+  filtro.value = obraSeguimiento.value;
+  filtro.dispatchEvent(new Event('change'));
   dialogoProyecto.close();
 });
 

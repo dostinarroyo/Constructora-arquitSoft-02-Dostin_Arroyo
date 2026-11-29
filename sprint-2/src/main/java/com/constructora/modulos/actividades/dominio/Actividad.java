@@ -28,6 +28,7 @@ public record Actividad(long id, long proyectoId, String nombre, int avance, Fic
                          String actor, String operacion, String anterior, String actualizado, String descripcion,
                          String observaciones, BigDecimal metrado, String evidencia) {}
     public record Partida(String partida, String unidad, BigDecimal metradoEjecutado) {}
+    public record Ejecucion(long id, long actividadId, String partida, String unidad, BigDecimal incremento) {}
 
     public static String texto(String valor, int maximo, boolean obligatorio) {
         if (valor == null || valor.isBlank()) {

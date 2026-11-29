@@ -34,11 +34,12 @@ async function probar() {
     await entrar(pagina, ...cuentas.ALMACEN);
     await pagina.getByRole('button', { name: 'Nuevo material' }).click();
     const ficha = pagina.locator('#alta-material');
-    const nombre = 'Fierro corrugado de prueba';
+    const nombre = 'Fierro corrugado de prueba ' + randomUUID().slice(0, 8);
     for (const [campo, valor] of Object.entries({ nombre, unidad: 'varillas', categoria: 'Acero', especificaciones: '½ pulgada × 9 m', minimo: '8' })) {
       await ficha.locator('[name=' + campo + ']').fill(valor);
     }
     await ficha.getByRole('button', { name: 'Guardar material' }).click();
+    await pagina.locator('#buscar-material').fill(nombre);
     const fila = pagina.locator('#inventario-materiales tr').filter({ hasText: nombre });
     await fila.getByText('Agotado').waitFor();
     const material = (await fila.locator('td').first().textContent()).replace('MAT-', '').replace(/^0+/, '');
@@ -55,6 +56,10 @@ async function probar() {
     await movimiento.locator('[name=actividadId]').selectOption(String(actividad.id));
     await movimiento.locator('[name=contraparte]').fill('Residente');
     await movimiento.locator('[name=cantidad]').fill('4');
+    pagina.once('dialog', dialogo => dialogo.dismiss());
+    await movimiento.getByRole('button', { name: 'Confirmar movimiento' }).click();
+    assert.equal(await movimiento.isVisible(), true);
+    pagina.once('dialog', dialogo => dialogo.accept());
     await movimiento.getByRole('button', { name: 'Confirmar movimiento' }).click();
     await fila.getByText('Stock bajo').waitFor();
     if (process.env.CONSTRUCTORA_CAPTURA_ALMACEN) await pagina.screenshot({ path: process.env.CONSTRUCTORA_CAPTURA_ALMACEN, fullPage: true });
@@ -66,6 +71,15 @@ async function probar() {
     await pagina.getByRole('button', { name: 'Consumo por obra' }).click();
     await pagina.locator('#obra-consumo-almacen').selectOption(String(obra.id));
     await pagina.getByText(/Neto 4 varillas/).waitFor();
+    await pagina.getByRole('button', { name: 'Inventario', exact: true }).click();
+    await pagina.locator('#acciones-almacen').getByRole('button', { name: 'Registrar salida' }).click();
+    await movimiento.locator('[name=materialId]').selectOption(material);
+    await movimiento.locator('[name=proyectoId]').selectOption(String(obra.id));
+    await movimiento.locator('[name=contraparte]').fill('Residente');
+    await movimiento.locator('[name=cantidad]').fill('6');
+    pagina.once('dialog', dialogo => dialogo.accept());
+    await movimiento.getByRole('button', { name: 'Confirmar movimiento' }).click();
+    await fila.getByText('Agotado').waitFor();
     await pagina.setViewportSize({ width: 390, height: 844 });
     assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth), 390);
     const lectura = await navegador.newPage();

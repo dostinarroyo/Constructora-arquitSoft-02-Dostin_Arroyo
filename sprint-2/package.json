@@ -5,7 +5,10 @@
     "test": "jest --runInBand --coverage",
     "test:e2e:proyectos": "node pruebas/e2e/proyectos.cjs",
     "test:e2e:actividades": "node pruebas/e2e/actividades.cjs",
-    "test:e2e:almacen": "node pruebas/e2e/almacen.cjs"
+    "test:e2e:almacen": "node pruebas/e2e/almacen.cjs",
+    "test:e2e:personal": "node pruebas/e2e/personal.cjs",
+    "test:e2e:maquinaria": "node pruebas/e2e/maquinaria.cjs",
+    "test:e2e:finanzas": "node pruebas/e2e/finanzas.cjs"
   },
   "devDependencies": {
     "jest": "29.7.0",

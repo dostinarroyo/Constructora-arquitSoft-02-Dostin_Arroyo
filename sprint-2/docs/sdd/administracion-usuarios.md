@@ -1,5 +1,35 @@
 # Administración de usuarios y roles
 
+## Administración de usuarios y accesos
+
+Amplía el requisito de gestión de usuarios del [Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) y conserva la matriz RF14. La consulta básica de Revisión conserva su alcance. Los datos de contacto, el último acceso y la auditoría son exclusivos de Administración.
+
+| Criterio | Verificación |
+|---|---|
+| UA-01 | Indicadores globales, búsqueda, filtros y paginación reflejan las cuentas persistidas. Los perfiles anteriores conservan campos ausentes hasta ser completados. |
+| UA-02 | Alta, edición y restablecimiento se validan en el servidor. El administrador protegido conserva rol y estado. Los cambios de rol, estado o clave invalidan sesiones previas. |
+| UA-03 | La matriz describe las reglas vigentes de consulta, registro, edición y autorización. Se conserva el conjunto de roles existente. |
+| UA-04 | El historial registra actor, fecha, módulo, acción, referencia y resultado de las operaciones seleccionadas desde la puesta en marcha. Se excluyen cuerpos, credenciales y datos de contacto. |
+
+### Plan y tareas
+
+- Dominio. Usar los roles actuales y modelar el perfil y los eventos.
+- Aplicación. Validar perfiles y reutilizar el hash y la revisión de sesión.
+- Infraestructura. Agregar persistencia compatible con H2 y MySQL, registrar acceso correcto y auditar operaciones seleccionadas.
+- Presentación. Incorporar tres pestañas, formularios, permisos y documentación Swagger.
+- Pruebas. Verificar la migración, altas, filtros, suspensión, restablecimiento, auditoría y permisos con cuentas de administración y operación.
+
+### Verificación de la ampliación
+
+- `mvn -o -f sprint-2/pom.xml test` con JDK 22 y H2. 12 pruebas aprobadas.
+- `node pruebas/e2e/usuarios.cjs` con Edge y H2 en memoria. Se verificaron alta desde el formulario, búsqueda por usuario y correo, indicadores, rechazo de duplicados, cambio de rol, restablecimiento, suspensión e invalidación de sesiones. Se verificó el acceso de Revisión al listado básico, el rechazo de rutas administrativas desde cuentas restringidas y el registro de altas, cambios y operaciones de Proyectos sin claves.
+- `node pruebas/e2e/reportes.cjs` pasó en la misma instancia, como comprobación de regresión.
+- Pendiente ejecutar la ampliación en MySQL. La auditoría comienza con esta versión y se limita a operaciones procesadas por la aplicación en los módulos instrumentados.
+
+[Interfaz](../../src/main/resources/static/usuarios.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml) · [Prueba de Administración](../../pruebas/e2e/usuarios.cjs)
+
+## Alcance anterior
+
 **Estado** Implementado y verificado con H2 y MySQL.
 
 [Presentación](../../src/main/java/com/constructora/modulos/usuariosyroles/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/usuariosyroles/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/usuariosyroles/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/usuariosyroles/infraestructura/) · [Pruebas](../../pruebas/jest/inicio-sesion.test.js)
