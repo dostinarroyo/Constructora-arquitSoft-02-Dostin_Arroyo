@@ -43,10 +43,12 @@ jobs:
           cache-dependency-path: sprint-2/package-lock.json
       - run: mvn -B package
       - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
       - name: Verificar la API y generar cobertura
         env:
           BASE: ${{ matrix.base }}
           MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
+          CONSTRUCTORA_URL: http://127.0.0.1:8080
         run: |
           export CONSTRUCTORA_CLAVE_FINANZAS="$(openssl rand -hex 32)"
           export CONSTRUCTORA_CLAVE_PROYECTOS="$(openssl rand -hex 32)"
@@ -66,9 +68,22 @@ jobs:
             exit 1
           fi
           npm test
+          npm run test:e2e
+          npm exec --yes --package newman@6.2.1 -- newman run pruebas/postman/constructorasys.postman_collection.json \
+            --ignore-redirects --env-var "baseUrl=$CONSTRUCTORA_URL" --env-var "clave=$CONSTRUCTORA_CLAVE_PROYECTOS" \
+            --reporters cli,junit --reporter-junit-export target/newman.xml
+      - name: Identificar el JAR
+        run: |
+          cp target/constructorasys-0.1.0-SNAPSHOT.jar "target/constructorasys-${GITHUB_SHA}.jar"
+          sha256sum "target/constructorasys-${GITHUB_SHA}.jar" > target/constructorasys.sha256
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: resultados-${{ matrix.base }}
           path: |
             sprint-2/coverage/
             sprint-2/target/surefire-reports/
+            sprint-2/target/site/jacoco/
+            sprint-2/target/newman.xml
+            sprint-2/target/constructorasys-${{ github.sha }}.jar
+            sprint-2/target/constructorasys.sha256

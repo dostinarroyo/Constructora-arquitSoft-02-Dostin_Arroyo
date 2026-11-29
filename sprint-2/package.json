@@ -5,7 +5,16 @@
     "test": "jest --runInBand --coverage",
     "test:e2e:proyectos": "node pruebas/e2e/proyectos.cjs",
     "test:e2e:actividades": "node pruebas/e2e/actividades.cjs",
-    "test:e2e:almacen": "node pruebas/e2e/almacen.cjs"
+    "test:e2e:almacen": "node pruebas/e2e/almacen.cjs",
+    "test:e2e:personal": "node pruebas/e2e/personal.cjs",
+    "test:e2e:maquinaria": "node pruebas/e2e/maquinaria.cjs",
+    "test:e2e:finanzas": "node pruebas/e2e/finanzas.cjs",
+    "test:e2e:reportes": "node pruebas/e2e/reportes.cjs",
+    "test:e2e:usuarios": "node pruebas/e2e/usuarios.cjs",
+    "test:e2e": "npm run test:e2e:proyectos && npm run test:e2e:actividades && npm run test:e2e:almacen && npm run test:e2e:personal && npm run test:e2e:maquinaria && npm run test:e2e:finanzas && npm run test:e2e:reportes && npm run test:e2e:usuarios"
+  },
+  "jest": {
+    "collectCoverageFrom": ["src/main/resources/static/*.js", "!**/*.min.js", "!**/*.umd.js"]
   },
   "devDependencies": {
     "jest": "29.7.0",
