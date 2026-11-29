@@ -2,6 +2,8 @@
 
 **Estado** Integrado con las cuentas de ConstructoraSys.
 
+Esta especificación describe el cálculo y registro histórico. El nuevo expediente contractual aplica la matriz documentada en [Finanzas contractuales y cobranzas](./presupuestos-gastos.md#finanzas-contractuales-y-cobranzas).
+
 ## Especificación
 
 Solo el rol Finanzas puede calcular, guardar y consultar valorizaciones. El servidor identifica al usuario mediante su sesión y exige un token CSRF en cálculo y guardado. Finanzas consulta el catálogo para elegir la obra y el responsable de Proyectos registra las obras.

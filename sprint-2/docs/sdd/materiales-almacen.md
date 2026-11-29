@@ -66,3 +66,32 @@ Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén mantiene 
 - Playwright en Edge verificó alta, entrada, entrega por actividad, los tres estados de stock, Kardex, descarga de CSV, neto por obra, el ancho móvil de 390 px y acceso de Revisión. [Recorrido de navegador](../../pruebas/e2e/almacen.cjs)
 - Los esquemas de [H2](../../src/main/resources/schema-h2.sql) y [MySQL](../../src/main/resources/schema-mysql.sql) incorporan `ficha_material`, `detalle_movimiento_almacen`, `archivo_material` y `control_catalogo_material`. [Interfaz](../../src/main/resources/static/almacen.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml)
 - Cuando la salida no especifica un costo, puede heredar el último costo de compra registrado como referencia. Una entrega neta representa salidas menos devoluciones. La confirmación de consumo efectivo queda fuera del flujo de almacén.
+
+## Rediseño del panel y consulta por período
+
+Esta ampliación desarrolla RF05–RF07 y RF14 con los enlaces de origen indicados arriba. La base inicial ya contiene inventario, fichas, movimientos y permisos. Los códigos visibles MAT y MOV se derivan de sus identificadores persistentes. La consulta por obra mide entregas menos devoluciones; el sistema carece de una cantidad planificada por material y período para calcular porcentajes.
+
+| Criterio | Resultado observable |
+|---|---|
+| CA-12 | La cabecera ofrece alta, entrada y salida al rol Almacén. El inventario presenta cuatro indicadores reales, filtros, paginación, iconos y panel lateral con alertas accionables y movimientos recientes. |
+| CA-13 | Las altas muestran que el código se asigna al guardar. Las operaciones muestran el usuario de sesión, unidad y saldo previsto. Una salida requiere confirmación explícita y el servidor sigue validando stock, obra y actividad. |
+| CA-14 | El consumo por obra filtra por fechas inclusivas y devuelve entregas, devoluciones y neto exacto por material y unidad. El resumen lateral utiliza los últimos 30 días de Lima. Los períodos inválidos se rechazan y la interfaz omite porcentajes sin planificación. |
+| CA-15 | Almacén y Revisión consultan el consumo. Proyectos conserva inventario y Finanzas conserva la consulta de entregas autorizada. El historial y las cantidades anteriores sobreviven al reinicio. |
+
+| Capa | Plan |
+|---|---|
+| Dominio | Reutilizar cantidad decimal, unidad y clasificación de los movimientos. |
+| Aplicación | Centralizar la selección de entregas y devoluciones, validar fechas y agrupar por material. |
+| Infraestructura | Reutilizar el filtro JDBC por obra y el bloqueo transaccional. Los esquemas de H2 y MySQL ya contienen los campos necesarios. |
+| Presentación | Actualizar el panel y sus modales, publicar el endpoint de consumo, mantener los permisos y actualizar OpenAPI. |
+
+- [x] Implementar cabecera, tabla, alertas, modales y confirmación de salida en [HTML](../../src/main/resources/static/index.html), [CSS](../../src/main/resources/static/estilos.css) y [JavaScript](../../src/main/resources/static/almacen.js).
+- [x] Implementar y documentar la consulta de consumo por período en [Aplicación](../../src/main/java/com/constructora/modulos/materialesyalmacen/aplicacion/GestionarAlmacen.java), [REST](../../src/main/java/com/constructora/modulos/materialesyalmacen/presentacion/AlmacenController.java) y [OpenAPI](../../src/main/resources/static/openapi.yaml).
+- [x] Verificar API, navegador, permisos y persistencia después de reiniciar.
+
+### Verificación del rediseño
+
+- `node node_modules/jest/bin/jest.js --runInBand --coverage` pasó 8 suites y 31 pruebas REST y JavaScript con H2 en una instancia aislada. Incluye permisos del nuevo endpoint, fechas inclusivas, período invertido, devoluciones y salidas concurrentes. [Pruebas](../../pruebas/jest/almacen.test.js)
+- `node pruebas/e2e/almacen.cjs` pasó en Edge con H2. Verificó alta, entrada, cancelación y confirmación de salida, saldo disponible, bajo y agotado, Kardex, CSV, consumo, acceso de Revisión y ancho de 390 px. [Recorrido](../../pruebas/e2e/almacen.cjs)
+- El reinicio en el puerto 18083 mantuvo exactamente los datos de 3 materiales, 11 movimientos y 8 obras. El nuevo endpoint devolvió consumo para 3 materiales en Los Cedros. En Edge se verificaron el inventario, el filtro de alertas, las tablas de movimientos y el resumen lateral con esos datos.
+- Se reutilizaron los esquemas existentes sin migraciones. La verificación de esta ampliación se realizó sobre H2.

@@ -86,21 +86,29 @@ Para usar MySQL, preparar una base dedicada y configurar las variables
 inicializa las tablas con `schema-mysql.sql`. La cuenta de base de datos debe
 poder inicializar el esquema y ejecutar las operaciones de la aplicación.
 
-Con el servidor activo, ejecutar `npm ci` y `npm test` desde `sprint-2/`.
-Jest genera la cobertura del código JavaScript probado en `coverage/`.
-Ejecutar `mvn test` para las pruebas JUnit del dominio. GitHub Actions ejecuta
-JUnit y Jest, con la API probada tanto en H2 como en un servicio MySQL de prueba.
+En una instancia aislada, ejecutar `npm ci`, `npm test` y `npm run test:e2e`
+desde `sprint-2/` con las tres cuentas iniciales configuradas y
+`CONSTRUCTORA_URL` apuntando a esa instancia. Jest mide JavaScript propio en
+`coverage/`. Los recorridos Playwright usan Edge en Windows o Chromium en Linux.
+`mvn test` ejecuta JUnit y genera el informe JaCoCo en `target/site/jacoco/`.
+GitHub Actions configura una matriz H2/MySQL y conserva informes, artefactos
+y el resultado de la [colección Postman](sprint-2/pruebas/postman/constructorasys.postman_collection.json).
 
 Con k6 instalado y una instancia de prueba local activa, ejecutar desde
 `sprint-2/` en PowerShell:
 
 ```powershell
-$env:CONSTRUCTORA_VUS = '2000'
-k6 run --summary-export target/k6-valorizacion.json pruebas/k6/valorizacion.js
+$env:CONSTRUCTORA_URL = 'http://127.0.0.1:18579'
+$env:CONSTRUCTORA_CARGA_AISLADA = '1'
+$env:CONSTRUCTORA_VUS = '10'
+k6 run --summary-export target/k6-centro-10.json pruebas/k6/centro-integrado.js
 ```
 
-El script mide el endpoint de cálculo. El informe de validación enlazado
-arriba registra las condiciones y el alcance de las mediciones.
+El escenario integrado requiere al menos una obra sintética y cuentas de Proyectos
+y Finanzas. Mide consultas de Proyectos, Actividades y Finanzas. Avanzar por los
+niveles 50, 100, 250, 500, 1000 y 2000 solo mientras se cumplan los umbrales y
+la máquina tenga capacidad. Los escenarios históricos se conservan para medir
+el cálculo manual y su caché.
 
 Para medir consultas persistentes, ejecutar
 `k6 run pruebas/k6/consultas-valorizacion.js` contra una instancia con una
@@ -110,9 +118,10 @@ sintéticas y mide la consulta con 10, 50 y 100 usuarios virtuales.
 ## Alcance y estado
 
 ConstructoraSys integra los ocho módulos del Sprint 1 en un monolito modular
-con Clean Architecture. La valorización sigue usando partidas ingresadas en
-el formulario y registros independientes. El origen de las partidas y la
-política de correcciones quedan para próximas iteraciones.
+con Clean Architecture. El expediente de valorización usa partidas
+contractuales y metrados registrados en Actividades. La consulta histórica
+conserva el flujo manual original. La [evidencia de cierre](sprint-2/docs/sdd/cierre-sprint-2.md)
+describe las pruebas y las decisiones pendientes.
 
 ## Presentación
 
