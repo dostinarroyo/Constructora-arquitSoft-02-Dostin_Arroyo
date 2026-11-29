@@ -86,7 +86,8 @@ test('registra personal, protege el DNI y comprueba la obra de la actividad', as
   const asignada = await asignar(id);
   expect(asignada.status).toBe(201);
   expect(await (await llamar(personal, '/api/personal/asignaciones')).json()).toContainEqual(await asignada.json());
-  expect((await llamar(personal, '/api/personal/' + trabajador.id, 'PUT', { ...ficha, activo: false })).status).toBe(200);
+  expect((await llamar(personal, '/api/personal/' + trabajador.id, 'PUT', { ...ficha, activo: false })).status).toBe(400);
+  expect((await llamar(personal, '/api/personal/' + trabajador.id, 'PUT', { ...ficha, activo: false, motivo: 'Fin de contrato' })).status).toBe(200);
   expect((await asignar(id)).status).toBe(400);
 });
 

@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "ConstructoraSys Sprint 2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "usuario",
+      "value": "proyectos"
+    },
+    {
+      "key": "clave",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Usuarios exige sesión",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/usuarios/gestion"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Usuarios exige sesión\", () => {",
+              "pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obtener parámetros CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sesion/csrf"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Obtener parámetros CSRF\", () => {",
+              "pm.response.to.have.status(200);",
+              "const csrf = pm.response.json();",
+              "pm.expect(csrf.token).to.be.a('string').and.not.empty;",
+              "pm.collectionVariables.set('csrfNombre', csrf.parameterName);",
+              "pm.collectionVariables.set('csrfToken', csrf.token);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Iniciar sesión",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{usuario}}"
+            },
+            {
+              "key": "password",
+              "value": "{{clave}}"
+            },
+            {
+              "key": "{{csrfNombre}}",
+              "value": "{{csrfToken}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"La cuenta entra sin error\", () => {",
+              "pm.response.to.have.status(302);",
+              "pm.expect(pm.response.headers.get('Location')).not.to.include('error');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "La sesión tiene rol Proyectos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/sesion"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"La sesión tiene rol Proyectos\", () => {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().rol).to.eql('PROYECTOS');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar obras",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/proyectos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Consultar obras\", () => {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar categorías autorizadas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reportes/centro"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Consultar categorías autorizadas\", () => {",
+              "pm.response.to.have.status(200);",
+              "pm.expect(pm.response.json().categorias.map(c => c.tipo)).to.include('PROYECTOS');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios restringe cuenta de Proyectos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/usuarios/gestion"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Usuarios restringe cuenta de Proyectos\", () => {",
+              "pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Valorizaciones restringe cuenta de Proyectos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reportes/centro/valorizaciones"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Valorizaciones restringe cuenta de Proyectos\", () => {",
+              "pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
