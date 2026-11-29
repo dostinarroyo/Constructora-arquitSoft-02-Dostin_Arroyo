@@ -11,6 +11,8 @@ import com.constructora.modulos.maquinaria.aplicacion.RepositorioEquipos;
 import com.constructora.modulos.personal.aplicacion.GestionarPersonal;
 import com.constructora.modulos.personal.aplicacion.RepositorioPersonal;
 import com.constructora.modulos.reportes.aplicacion.FuenteReportes;
+import com.constructora.modulos.reportes.aplicacion.FuenteCentroReportes;
+import com.constructora.modulos.reportes.aplicacion.ConsultarCentroReportes;
 import com.constructora.modulos.reportes.aplicacion.GenerarReportes;
 import com.constructora.modulos.finanzas.aplicacion.caso.CalcularValorizacion;
 import com.constructora.modulos.finanzas.aplicacion.caso.GestionarFinanzasObra;
@@ -68,6 +70,15 @@ public class ConstructoraSys {
     }
 
     @Bean
+    com.constructora.modulos.finanzas.aplicacion.caso.GestionarExpedientes gestionarExpedientes(
+            com.constructora.modulos.finanzas.aplicacion.puerto.salida.RepositorioExpedientes repositorio,
+            GestionarFinanzasObra finanzas, RepositorioProyectos proyectos, RepositorioActividades actividades,
+            GestionarAlmacen almacen, GestionarPersonal personal, GestionarEquipos equipos) {
+        return new com.constructora.modulos.finanzas.aplicacion.caso.GestionarExpedientes(
+                repositorio,finanzas,proyectos,actividades,almacen,personal,equipos);
+    }
+
+    @Bean
     GestionarEquipos gestionarEquipos(RepositorioEquipos equipos, RepositorioProyectos proyectos) {
         return new GestionarEquipos(equipos, proyectos::bloquearOperable);
     }
@@ -75,7 +86,8 @@ public class ConstructoraSys {
     @Bean
     GestionarPersonal gestionarPersonal(RepositorioPersonal personal, RepositorioProyectos proyectos,
                                         RepositorioActividades actividades) {
-        return new GestionarPersonal(personal, proyectos::bloquearOperable,
+        return new GestionarPersonal(personal, obra -> proyectos.bloquearOperable(obra)
+                && proyectos.buscar(obra).filter(p -> p.estado() != com.constructora.modulos.proyectos.dominio.Proyecto.Estado.FINALIZADO).isPresent(),
                 (obra, actividad) -> actividades.listar(obra).stream().anyMatch(fila -> fila.id() == actividad));
     }
 
@@ -87,5 +99,10 @@ public class ConstructoraSys {
     @Bean
     GenerarReportes generarReportes(FuenteReportes fuente) {
         return new GenerarReportes(fuente);
+    }
+
+    @Bean
+    ConsultarCentroReportes consultarCentroReportes(FuenteCentroReportes fuente) {
+        return new ConsultarCentroReportes(fuente);
     }
 }

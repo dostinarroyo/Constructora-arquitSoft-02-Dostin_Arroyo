@@ -130,15 +130,6 @@ tabla.addEventListener('click', evento => {
   limpiarResultado();
 });
 
-document.querySelector('#ejemplo').addEventListener('click', () => {
-  if (!selectorObra.value && selectorObra.options.length > 1) selectorObra.selectedIndex = 1;
-  formulario.elements.inicioPeriodo.value = '2026-11-01';
-  formulario.elements.finPeriodo.value = '2026-11-30';
-  tabla.replaceChildren();
-  agregarPartida({ partida: 'Partida en m²', metradoEjecutado: '10', precioUnitario: '25' });
-  agregarPartida({ partida: 'Partida en m³', metradoEjecutado: '4', precioUnitario: '80' });
-});
-
 formulario.addEventListener('input', limpiarResultado);
 
 function mostrarResultado(resultado) {
@@ -242,7 +233,7 @@ async function prepararSesion() {
     const puedeConsultarObras = soloRevision || ['PROYECTOS', 'GERENCIA'].includes(usuario.rol);
     const puedeConsultarAlmacen = soloRevision || ['PROYECTOS', 'ALMACEN'].includes(usuario.rol);
     const puedeConsultarPersonal = soloRevision || ['PROYECTOS', 'PERSONAL'].includes(usuario.rol);
-    const puedeConsultarFinanzas = soloRevision || usuario.rol === 'FINANZAS';
+    const puedeConsultarFinanzas = soloRevision || ['FINANZAS', 'GERENCIA'].includes(usuario.rol);
     const puedeConsultarMaquinaria = soloRevision || usuario.rol === 'PROYECTOS';
     const puedeConsultarReportes = usuario.rol !== 'ADMINISTRADOR';
     if (!puedeConsultarObras) {
@@ -263,10 +254,10 @@ async function prepararSesion() {
         formulario.querySelectorAll('input').forEach(campo => { campo.readOnly = true; });
       }
       await cargarObras();
-      prepararFinanzasObra(usuario.rol);
+      await prepararFinanzasObra(usuario);
     }
     if (puedeConsultarObras) await prepararProyectos(usuario.rol);
-    if (puedeConsultarAlmacen) await prepararAlmacen(usuario.rol);
+    if (puedeConsultarAlmacen) await prepararAlmacen(usuario);
     if (puedeConsultarPersonal) await prepararPersonal(usuario.rol);
     if (puedeConsultarMaquinaria) await prepararMaquinaria(usuario.rol);
   } catch {
@@ -343,99 +334,6 @@ function desactivarEnlace(destino) {
   const etiqueta = document.createElement('span');
   etiqueta.textContent = enlace.firstChild.textContent.trim();
   enlace.replaceWith(etiqueta);
-}
-
-function cargarRoles(selector, actual) {
-  for (const [rol, nombre] of Object.entries(nombresRoles)) {
-    if (rol !== 'ADMINISTRADOR') selector.add(new Option(nombre, rol, false, rol === actual));
-  }
-}
-
-async function guardarUsuario(metodo, ruta, datos) {
-  const respuesta = await api(ruta, {
-    method: metodo,
-    headers: { 'Content-Type': 'application/json', [proteccion.headerName]: proteccion.token },
-    body: JSON.stringify(datos),
-  });
-  if (!respuesta.ok) {
-    const error = await respuesta.json();
-    throw new Error(error.mensaje || 'No se pudo guardar la cuenta.');
-  }
-}
-
-async function listarUsuarios() {
-  const respuesta = await api('/api/usuarios');
-  if (!respuesta.ok) throw new Error('No se pudo cargar la lista de usuarios.');
-  const lista = document.querySelector('#cuentas');
-  const estadoUsuarios = document.querySelector('#estado-usuarios');
-  const fragmento = document.createDocumentFragment();
-  for (const cuenta of await respuesta.json()) {
-    const fila = document.createElement('form');
-    fila.className = 'barra fila-cuenta';
-    const nombre = document.createElement('strong');
-    nombre.textContent = cuenta.usuario;
-    fila.append(nombre);
-    if (soloRevision) {
-      fila.append(nombresRoles[cuenta.rol] + ' · ' + (cuenta.activa ? 'Activa' : 'Inactiva'));
-    } else if (cuenta.rol !== 'ADMINISTRADOR') {
-      const rol = document.createElement('select');
-      rol.setAttribute('aria-label', 'Rol de ' + cuenta.usuario);
-      cargarRoles(rol, cuenta.rol);
-      const activa = document.createElement('input');
-      activa.type = 'checkbox';
-      activa.checked = cuenta.activa;
-      const etiquetaActiva = document.createElement('label');
-      etiquetaActiva.append(activa, 'Activa');
-      const guardarCuenta = document.createElement('button');
-      guardarCuenta.className = 'secundario';
-      guardarCuenta.textContent = 'Guardar';
-      fila.append(rol, etiquetaActiva, guardarCuenta);
-      fila.addEventListener('submit', async evento => {
-        evento.preventDefault();
-        guardarCuenta.disabled = true;
-        try {
-          await guardarUsuario('PUT', '/api/usuarios/' + encodeURIComponent(cuenta.usuario),
-            { rol: rol.value, activa: activa.checked });
-          estadoUsuarios.textContent = 'Cuenta actualizada.';
-        } catch (error) {
-          estadoUsuarios.textContent = error.message;
-        } finally {
-          guardarCuenta.disabled = false;
-        }
-      });
-    } else {
-      fila.append('Administración');
-    }
-    fragmento.append(fila);
-  }
-  lista.replaceChildren(fragmento);
-}
-
-async function prepararUsuarios() {
-  const enlace = document.createElement('a');
-  enlace.href = '#usuarios';
-  enlace.textContent = 'Usuarios y roles';
-  document.querySelector('#menu-usuarios').replaceChildren(enlace);
-  const alta = document.querySelector('#alta-usuario');
-  alta.hidden = soloRevision;
-  const estadoUsuarios = document.querySelector('#estado-usuarios');
-  cargarRoles(alta.elements.rol);
-  alta.addEventListener('submit', async evento => {
-    evento.preventDefault();
-    const boton = evento.submitter;
-    boton.disabled = true;
-    try {
-      await guardarUsuario('POST', '/api/usuarios', Object.fromEntries(new FormData(alta)));
-      alta.reset();
-      await listarUsuarios();
-      estadoUsuarios.textContent = 'Cuenta creada.';
-    } catch (error) {
-      estadoUsuarios.textContent = error.message;
-    } finally {
-      boton.disabled = false;
-    }
-  });
-  await listarUsuarios();
 }
 
 agregarPartida();
