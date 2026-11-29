@@ -101,6 +101,8 @@ async function probar() {
     await finanzas.locator('#clave-acceso').fill(process.env.CONSTRUCTORA_CLAVE_FINANZAS);
     await finanzas.locator('#entrar-acceso').click();
     await finanzas.locator('.menu-modulos a[href="#finanzas"]').click();
+    await finanzas.locator('#fin-legadas').evaluate(details => { details.open = true; });
+    await finanzas.locator('#fin-calculo-legado > summary').click();
     const valorizar = finanzas.locator('#valorizacion');
     await valorizar.locator('[name=proyectoId]').selectOption(String(obras[0].id));
     await valorizar.locator('[name=inicioPeriodo]').fill('2025-01-01');

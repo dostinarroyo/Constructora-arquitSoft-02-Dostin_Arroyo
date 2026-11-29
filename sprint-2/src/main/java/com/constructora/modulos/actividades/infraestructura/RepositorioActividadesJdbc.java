@@ -188,4 +188,15 @@ class RepositorioActividadesJdbc implements RepositorioActividades {
                 """, (fila, indice) -> new Actividad.Partida(fila.getString(1), fila.getString(2), fila.getBigDecimal(3)),
                 obra, desde, hasta);
     }
+
+    @Override
+    public List<Actividad.Ejecucion> ejecuciones(long obra, LocalDate desde, LocalDate hasta) {
+        return jdbc.query("""
+                SELECT e.id, a.id, f.partida, f.unidad, e.incremento FROM evento_actividad e
+                JOIN actividades a ON a.id=e.actividad_id JOIN ficha_actividad f ON f.actividad_id=a.id
+                WHERE a.proyecto_id=? AND e.fecha_avance BETWEEN ? AND ? AND e.incremento<>0
+                ORDER BY e.id
+                """, (r,i) -> new Actividad.Ejecucion(r.getLong(1), r.getLong(2), r.getString(3),
+                r.getString(4), r.getBigDecimal(5)), obra, desde, hasta);
+    }
 }

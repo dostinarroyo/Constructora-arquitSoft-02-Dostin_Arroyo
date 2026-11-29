@@ -15,4 +15,5 @@ public interface RepositorioActividades {
     Actividad archivar(Actividad anterior, String decision, String observaciones, String actor);
     List<Actividad.Evento> historial(long obra);
     List<Actividad.Partida> partidas(long obra, LocalDate desde, LocalDate hasta);
+    List<Actividad.Ejecucion> ejecuciones(long obra, LocalDate desde, LocalDate hasta);
 }
