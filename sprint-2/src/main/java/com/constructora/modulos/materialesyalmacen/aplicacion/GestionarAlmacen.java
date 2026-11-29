@@ -5,12 +5,19 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Optional;
 import java.util.function.LongPredicate;
 import java.util.function.BiPredicate;
 import static com.constructora.modulos.materialesyalmacen.dominio.Material.*;
 
 public class GestionarAlmacen {
+    private static final ZoneId LIMA = ZoneId.of("America/Lima");
+
+    public record Consumo(long materialId, BigDecimal entregado, BigDecimal devuelto) {
+        public BigDecimal neto() { return entregado.subtract(devuelto); }
+    }
+
     private final RepositorioAlmacen almacen;
     private final LongPredicate obraOperable;
     private final BiPredicate<Long, Long> actividadVigente;
@@ -36,7 +43,28 @@ public class GestionarAlmacen {
 
     public List<Material> listar() { return almacen.listar(); }
     public Optional<List<Movimiento>> movimientos(long id) { return almacen.movimientos(id); }
-    public List<Movimiento> kardex(Long obra) { return almacen.kardex(obra); }
+    public List<Movimiento> kardex() { return almacen.kardex(null); }
+
+    public List<Movimiento> entregas(long obra) {
+        return almacen.kardex(obra).stream().filter(Movimiento::afectaEntregas).toList();
+    }
+
+    public List<Consumo> consumo(long obra, LocalDate desde, LocalDate hasta) {
+        if (desde != null && hasta != null && desde.isAfter(hasta))
+            throw new IllegalArgumentException("La fecha inicial debe ser anterior o igual a la fecha final.");
+        var totales = new LinkedHashMap<Long, Consumo>();
+        for (var movimiento : entregas(obra)) {
+            LocalDate fecha = movimiento.detalle() == null ? movimiento.fecha().atZone(LIMA).toLocalDate()
+                    : movimiento.detalle().operacion().fechaOperacion();
+            if (desde != null && fecha.isBefore(desde) || hasta != null && fecha.isAfter(hasta)) continue;
+            long id = movimiento.materialId();
+            var total = totales.getOrDefault(id, new Consumo(id, BigDecimal.ZERO, BigDecimal.ZERO));
+            totales.put(id, movimiento.tipo() == Tipo.SALIDA
+                    ? new Consumo(id, total.entregado().add(movimiento.cantidad()), total.devuelto())
+                    : new Consumo(id, total.entregado(), total.devuelto().add(movimiento.cantidad())));
+        }
+        return List.copyOf(totales.values());
+    }
 
     public Optional<Movimiento> registrar(long material, Tipo tipo, BigDecimal cantidad,
                                            Long obra, String usuario, Operacion dato) {
@@ -44,7 +72,7 @@ public class GestionarAlmacen {
             throw new IllegalArgumentException("Selecciona el tipo e ingresa una cantidad positiva.");
         if ((obra == null && tipo == Tipo.SALIDA) || (obra != null && !obraOperable.test(obra)))
             throw new IllegalArgumentException("Selecciona una obra vigente.");
-        LocalDate hoy = LocalDate.now(ZoneId.of("America/Lima"));
+        LocalDate hoy = LocalDate.now(LIMA);
         if (dato == null) dato = new Operacion(hoy, tipo == Tipo.SALIDA ? Motivo.ENTREGA : Motivo.OTRO,
                 null, null, null, null, null);
         else dato = validarOperacion(tipo, obra, dato, hoy);

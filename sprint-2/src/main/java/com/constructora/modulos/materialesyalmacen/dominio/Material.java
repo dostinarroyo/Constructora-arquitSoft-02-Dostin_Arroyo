@@ -29,7 +29,12 @@ public record Material(long id, String nombre, String unidad, BigDecimal stock, 
                             BigDecimal costoUnitario, String documento, String observaciones) {}
     public record Detalle(Operacion operacion, BigDecimal anterior, BigDecimal resultante) {}
     public record Movimiento(long id, long materialId, Tipo tipo, BigDecimal cantidad,
-                             Long proyectoId, Instant fecha, String usuario, Detalle detalle) {}
+                             Long proyectoId, Instant fecha, String usuario, Detalle detalle) {
+        public boolean afectaEntregas() {
+            return detalle == null ? tipo == Tipo.SALIDA
+                    : detalle.operacion().motivo() == Motivo.ENTREGA || detalle.operacion().motivo() == Motivo.DEVOLUCION;
+        }
+    }
 
     public static boolean discreta(String unidad) {
         return Set.of("unidad","unidades","varilla","varillas","bolsa","bolsas","tubo","tubos",
