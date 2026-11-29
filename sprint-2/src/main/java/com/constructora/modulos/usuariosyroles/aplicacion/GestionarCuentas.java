@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
+import com.constructora.modulos.usuariosyroles.dominio.Administracion.Evento;
+import com.constructora.modulos.usuariosyroles.dominio.Administracion.Usuarios;
 
 public class GestionarCuentas {
     private final RepositorioCuentas cuentas;
@@ -28,17 +30,18 @@ public class GestionarCuentas {
     }
 
     public Vista crear(String usuario, String clave, Rol rol) {
+        return crear(usuario, clave, rol, null, null);
+    }
+
+    public Vista crear(String usuario, String clave, Rol rol, String nombres, String correo) {
         exigirRolOperativo(rol);
         usuario = usuario == null ? "" : usuario.strip().toLowerCase(Locale.ROOT);
         if (!usuario.matches("[a-z0-9][a-z0-9._-]{2,63}") || usuario.equals("admin")) {
             throw new IllegalArgumentException("Usa entre 3 y 64 caracteres válidos para el usuario.");
         }
-        int longitud = clave == null ? 0 : clave.getBytes(StandardCharsets.UTF_8).length;
-        if (longitud < 12 || longitud > 72 || clave.isBlank()) {
-            throw new IllegalArgumentException("La contraseña debe tener entre 12 y 72 bytes.");
-        }
-        var cuenta = new Cuenta(usuario, codificar.apply(clave), rol, true, 0);
-        cuentas.crear(cuenta);
+        var cuenta = new Cuenta(usuario, hash(clave), rol, true, 0);
+        validarPerfil(nombres, correo);
+        cuentas.crearConPerfil(cuenta, nombres, correo);
         return Vista.de(cuenta);
     }
 
@@ -46,6 +49,41 @@ public class GestionarCuentas {
         exigirRolOperativo(rol);
         if (activa == null) throw new IllegalArgumentException("Indica el estado de la cuenta.");
         return cuentas.actualizarOperativa(usuario, rol, activa);
+    }
+
+    public boolean editar(String usuario, Rol rol, String nombres, String correo) {
+        validarPerfil(nombres, correo);
+        if (rol == null) throw new IllegalArgumentException("Selecciona un rol.");
+        return cuentas.editarPerfil(usuario, rol, nombres, correo);
+    }
+
+    public boolean restablecer(String usuario, String clave) {
+        return cuentas.cambiarClave(usuario, hash(clave));
+    }
+
+    public Usuarios consultar(String texto, Rol rol, Boolean activa, int pagina) {
+        if (pagina < 1 || texto != null && texto.length() > 160)
+            throw new IllegalArgumentException("Revisa los filtros de la consulta.");
+        return cuentas.consultar(texto == null ? null : texto.strip().toLowerCase(Locale.ROOT), rol, activa, pagina);
+    }
+
+    public List<Evento> auditoria(Long antes) {
+        return cuentas.auditoria(antes);
+    }
+
+    private String hash(String clave) {
+        int longitud = clave == null ? 0 : clave.getBytes(StandardCharsets.UTF_8).length;
+        if (longitud < 12 || longitud > 72 || clave.isBlank()) {
+            throw new IllegalArgumentException("La contraseña debe tener entre 12 y 72 bytes.");
+        }
+        return codificar.apply(clave);
+    }
+
+    private void validarPerfil(String nombres, String correo) {
+        if (nombres != null && (nombres.isBlank() || nombres.length() > 160)
+                || correo != null && (correo.length() > 254 || !correo.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))) {
+            throw new IllegalArgumentException("Revisa los nombres y el correo electrónico.");
+        }
     }
 
     private void exigirRolOperativo(Rol rol) {

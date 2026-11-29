@@ -20,6 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -82,11 +83,19 @@ class SeguridadWeb {
         var confianza = new AuthenticationTrustResolverImpl();
         var inicio = new LoginUrlAuthenticationEntryPoint("/login.html");
         var noAutenticado = new HttpStatusEntryPoint(UNAUTHORIZED);
+        var ingresoCorrecto = new SimpleUrlAuthenticationSuccessHandler("/");
         http.authorizeHttpRequests(acceso -> acceso
                         .requestMatchers("/login.html", "/login.js", "/estilos.css", "/sesion/csrf", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/lucide.min.js", "/InterVariable.woff2", "/obra-cabecera.jpg").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/valorizaciones/*").hasAnyRole("FINANZAS", "REVISION")
                         .requestMatchers(HttpMethod.GET, "/api/finanzas/obras/*").hasAnyRole("FINANZAS", "REVISION")
+                        .requestMatchers(HttpMethod.GET, "/api/finanzas/gestion/valorizaciones", "/api/finanzas/gestion/valorizaciones/*",
+                                "/api/finanzas/gestion/valorizaciones/*/pdf").hasAnyRole("FINANZAS", "REVISION", "GERENCIA")
+                        .requestMatchers(HttpMethod.GET, "/api/finanzas/gestion/obras/*/resumen", "/api/finanzas/gestion/obras/*/presupuestos",
+                                "/api/finanzas/gestion/obras/*/gastos", "/api/finanzas/gestion/obras/*/pagos",
+                                "/api/finanzas/gestion/legadas").hasAnyRole("FINANZAS", "REVISION")
+                        .requestMatchers(HttpMethod.POST, "/api/finanzas/gestion/valorizaciones/*/observar").hasRole("REVISION")
+                        .requestMatchers(HttpMethod.POST, "/api/finanzas/gestion/valorizaciones/*/resolver").hasRole("GERENCIA")
                         .requestMatchers(HttpMethod.GET, "/api/equipos", "/api/equipos/*").hasAnyRole("PROYECTOS", "REVISION")
                         .requestMatchers(HttpMethod.GET, "/api/personal/asignaciones").hasAnyRole("PERSONAL", "PROYECTOS", "REVISION")
                         .requestMatchers(HttpMethod.GET, "/api/usuarios").hasAnyRole("ADMINISTRADOR", "REVISION")
@@ -95,6 +104,8 @@ class SeguridadWeb {
                         .requestMatchers("/api/finanzas/**").hasRole("FINANZAS")
                         .requestMatchers("/api/equipos", "/api/equipos/**").hasRole("PROYECTOS")
                         .requestMatchers(HttpMethod.GET, "/api/personal").hasAnyRole("PERSONAL", "PROYECTOS", "REVISION")
+                        .requestMatchers(HttpMethod.GET, "/api/personal/costos/*").hasAnyRole("PERSONAL", "FINANZAS")
+                        .requestMatchers(HttpMethod.POST, "/api/personal/asignaciones/*/finalizacion").hasAnyRole("PERSONAL", "PROYECTOS")
                         .requestMatchers("/api/personal/asignaciones").hasAnyRole("PERSONAL", "PROYECTOS")
                         .requestMatchers("/api/personal", "/api/personal/**").hasRole("PERSONAL")
                         .requestMatchers("/api/usuarios", "/api/usuarios/**").hasRole("ADMINISTRADOR")
@@ -104,6 +115,7 @@ class SeguridadWeb {
                         .requestMatchers("/api/reportes", "/api/reportes/**").hasAnyRole("GERENCIA", "PROYECTOS", "ALMACEN", "PERSONAL", "FINANZAS")
                         .requestMatchers(HttpMethod.GET, "/api/materiales").hasAnyRole("ALMACEN", "PROYECTOS", "REVISION")
                         .requestMatchers(HttpMethod.GET, "/api/materiales/kardex").hasAnyRole("ALMACEN", "REVISION")
+                        .requestMatchers(HttpMethod.GET, "/api/materiales/consumo/*").hasAnyRole("ALMACEN", "REVISION")
                         .requestMatchers(HttpMethod.GET, "/api/materiales/entregas/*").hasAnyRole("ALMACEN", "FINANZAS", "REVISION")
                         .requestMatchers("/api/materiales", "/api/materiales/**").hasRole("ALMACEN")
                         .requestMatchers(HttpMethod.POST, "/api/proyectos/archivo/solicitudes").hasRole("PROYECTOS")
@@ -121,7 +133,10 @@ class SeguridadWeb {
                 .addFilterBefore(new VigenciaSesion(cuentas), AuthorizationFilter.class)
                 .requestCache(cache -> cache.disable())
                 .formLogin(login -> login.loginPage("/login.html").loginProcessingUrl("/login")
-                        .failureUrl("/login.html?error").defaultSuccessUrl("/", true).permitAll())
+                        .failureUrl("/login.html?error").successHandler((solicitud, respuesta, usuario) -> {
+                            cuentas.registrar(usuario.getName(), "Usuarios", "Inicio de sesión", null, 200);
+                            ingresoCorrecto.onAuthenticationSuccess(solicitud, respuesta, usuario);
+                        }).permitAll())
                 .logout(salida -> salida.logoutSuccessUrl("/login.html?salida").deleteCookies("JSESSIONID"))
                 .exceptionHandling(errores -> errores
                         .authenticationEntryPoint((solicitud, respuesta, error) ->
