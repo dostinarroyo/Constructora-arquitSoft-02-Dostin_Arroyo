@@ -1,6 +1,7 @@
 package com.constructora.modulos.finanzas.aplicacion.puerto.salida;
 
 import com.constructora.modulos.finanzas.aplicacion.caso.CalcularValorizacion.Resultado;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -10,6 +11,7 @@ public interface RepositorioExpedientes {
     record Historico(long id, Resultado valorizacion) {}
     void contrato(long obra, long version, List<Partida> partidas);
     List<Partida> partidas(long obra, long version);
+    Optional<BigDecimal> importeContractual(long obra);
     List<Registro> registros(Long obra);
     Optional<Registro> buscar(long id);
     long crear(Registro registro);

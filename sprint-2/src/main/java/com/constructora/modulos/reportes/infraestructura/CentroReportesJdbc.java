@@ -191,19 +191,19 @@ class CentroReportesJdbc implements FuenteCentroReportes {
     private Consulta maquinaria(Filtros f,Vista vista) {
         var args=new ArrayList<Object>();
         String periodo=periodo("fecha",f,args);
-        if(f.obra()!=null){periodo+=" AND proyecto_id=?";args.add(f.obra());}
         String detalle="""
-                SELECT e.id ref,%s obra,p.nombre proyecto,e.nombre equipo,f.tipo categoria,
+                SELECT e.id ref,x.proyecto_id obra,p.nombre proyecto,e.nombre equipo,f.tipo categoria,
                   CASE WHEN EXISTS(SELECT 1 FROM bitacora_equipo a WHERE a.equipo_id=e.id AND a.tipo='BAJA') THEN 'DESACTIVADO'
                     ELSE e.estado END estado,x.horas,x.costo
                 FROM equipos e LEFT JOIN ficha_equipo f ON f.equipo_id=e.id
-                LEFT JOIN (SELECT equipo_id,MIN(proyecto_id) proyecto_id,SUM(horas) horas,SUM(costo) costo
-                  FROM bitacora_equipo WHERE tipo='UTILIZACION' %s GROUP BY equipo_id) x ON x.equipo_id=e.id
-                LEFT JOIN proyectos p ON p.id=%s
-                """.formatted(f.obra()!=null?"COALESCE(x.proyecto_id,e.proyecto_id)":"e.proyecto_id",periodo,
-                f.obra()!=null?"COALESCE(x.proyecto_id,e.proyecto_id)":"e.proyecto_id");
+                JOIN (SELECT equipo_id,proyecto_id,SUM(horas) horas,SUM(costo) costo FROM (
+                  SELECT equipo_id,proyecto_id,horas,costo FROM bitacora_equipo WHERE tipo='UTILIZACION' %s
+                  UNION ALL SELECT id,proyecto_id,NULL,NULL FROM equipos
+                ) usos GROUP BY equipo_id,proyecto_id) x ON x.equipo_id=e.id
+                LEFT JOIN proyectos p ON p.id=x.proyecto_id
+                """.formatted(periodo);
         if(vista!=Vista.CONSOLIDADO)
-            return new Consulta(detalle,args,cols("ref:Código","equipo:Equipo","categoria:Tipo","estado:Estado","proyecto:Obra",
+            return new Consulta(detalle,args,cols("ref:Código","equipo:Equipo","categoria:Tipo","estado:Estado actual","proyecto:Obra",
                     "horas:Horas registradas","costo:Costo de utilización (S/)"),false);
         return new Consulta("""
                 SELECT MIN(ref) ref,obra,proyecto,categoria,estado,COUNT(*) equipos,SUM(horas) horas,SUM(costo) costo
@@ -234,12 +234,10 @@ class CentroReportesJdbc implements FuenteCentroReportes {
                     WHERE e.estado='APROBADA' %s GROUP BY e.proyecto_id) y ON y.proyecto_id=p.id
                 """.formatted(periodo("p.fecha",f,args));
         String sql="""
-                SELECT p.id ref,p.id obra,p.nombre proyecto,COALESCE(c.importe,i.importe) contractual,
+                SELECT p.id ref,p.id obra,p.nombre proyecto,c.importe contractual,
                     b.importe presupuesto,x.costo %s
-                FROM proyectos p LEFT JOIN importe_contractual_proyecto i ON i.proyecto_id=p.id
+                FROM proyectos p LEFT JOIN contrato_vigente_obra c ON c.proyecto_id=p.id
                 LEFT JOIN presupuestos b ON b.proyecto_id=p.id AND b.numero=(SELECT MAX(z.numero) FROM presupuestos z WHERE z.proyecto_id=p.id)
-                LEFT JOIN presupuestos c ON c.proyecto_id=p.id AND c.numero=(
-                    SELECT MAX(k.version_numero) FROM contrato_finanzas k WHERE k.proyecto_id=p.id)
                 LEFT JOIN (SELECT proyecto_id,ROUND(SUM(importe),2) costo FROM (%s) movimientos GROUP BY proyecto_id) x ON x.proyecto_id=p.id
                 %s
                 """.formatted(vista==Vista.COORDINACION?"":",y.recibido",costos,pagos);

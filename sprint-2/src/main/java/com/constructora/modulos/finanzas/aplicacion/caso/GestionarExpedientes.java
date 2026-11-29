@@ -242,7 +242,8 @@ public record GestionarExpedientes(RepositorioExpedientes repo, GestionarFinanza
 
     public Resumen resumen(long obra) {
         var finanzas=base.consultar(obra).orElseThrow(() -> new IllegalArgumentException("Obra inexistente."));
-        var contractual=finanzas.vigente()==null ? BigDecimal.ZERO : finanzas.vigente().importe();
+        var contractual=repo.importeContractual(obra).orElse(null);
+        var presupuesto=finanzas.vigente()==null ? null : finanzas.vigente().importe();
         var cuentas=listar(obra);
         var aprobadas=cuentas.stream().filter(c->c.saldo()!=null).toList();
         var aprobado=suma(aprobadas.stream().map(c->c.registro().detalle().total()));
@@ -257,8 +258,8 @@ public record GestionarExpedientes(RepositorioExpedientes repo, GestionarFinanza
                 new Costo("Maquinaria",suma(equipos.historial().stream().filter(e->Objects.equals(e.proyectoId(),obra)
                         && e.tipo()==Equipo.Tipo.UTILIZACION).map(Equipo.Evento::costo)),0),
                 new Costo("Otros gastos",suma(finanzas.gastos().stream().map(FinanzasObra.Gasto::importe)),0));
-        return new Resumen(contractual,aprobado,suma(aprobadas.stream().map(Cuenta::pagado)),suma(aprobadas.stream().map(Cuenta::saldo)),
-                suma(costos.stream().map(Costo::total)),contractual.signum()==0 ? null
+        return new Resumen(contractual,presupuesto,aprobado,suma(aprobadas.stream().map(Cuenta::pagado)),suma(aprobadas.stream().map(Cuenta::saldo)),
+                suma(costos.stream().map(Costo::total)),contractual==null || contractual.signum()==0 ? null
                 : aprobado.multiply(BigDecimal.valueOf(100)).divide(contractual,2,RoundingMode.HALF_UP),costos,cuentas);
     }
 }

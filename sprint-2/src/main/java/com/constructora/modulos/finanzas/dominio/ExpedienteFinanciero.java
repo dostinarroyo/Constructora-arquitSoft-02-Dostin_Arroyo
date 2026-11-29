@@ -41,7 +41,7 @@ public final class ExpedienteFinanciero {
     public record Egreso(long id, LocalDate fecha, Categoria categoria, String concepto, BigDecimal importe,
                         String referencia, String usuario) {}
     public record Costo(String recurso, BigDecimal total, long sinCosto) {}
-    public record Resumen(BigDecimal contractual, BigDecimal aprobado, BigDecimal pagado, BigDecimal pendiente,
+    public record Resumen(BigDecimal contractual, BigDecimal presupuesto, BigDecimal aprobado, BigDecimal pagado, BigDecimal pendiente,
                           BigDecimal costo, BigDecimal avance, List<Costo> recursos, List<Cuenta> valorizaciones) {}
 
     public static BigDecimal suma(java.util.stream.Stream<BigDecimal> valores) {

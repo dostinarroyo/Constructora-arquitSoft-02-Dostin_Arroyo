@@ -89,6 +89,14 @@ test('carga el contrato y las ejecuciones una vez, audita la revisión y liquida
   expect(resumen).toMatchObject({contractual:482,aprobado:99.41,pendiente:0,costo:78.5});
   expect(resumen.recursos).toEqual(expect.arrayContaining([expect.objectContaining({recurso:'Materiales',total:15}),
     expect.objectContaining({recurso:'Personal',total:20}),expect.objectContaining({recurso:'Maquinaria',total:30})]));
+  await respuesta(finanzas,'/api/finanzas/obras/'+obra.id+'/presupuestos','POST',
+    {importe:600,motivo:'Presupuesto operativo posterior'},201);
+  const actualizado=await (await respuesta(revision,ruta+'/resumen','GET',undefined,200)).json();
+  expect(actualizado).toMatchObject({contractual:482,presupuesto:600,aprobado:99.41,pagado:99.41,pendiente:0,costo:78.5});
+  const reporte=await (await respuesta(finanzas,'/api/reportes/centro/finanzas?obra='+obra.id,'GET',undefined,200)).json();
+  expect(reporte.filas[0].datos.slice(1).map(Number)).toEqual([
+    actualizado.contractual,actualizado.presupuesto,actualizado.costo,actualizado.aprobado,actualizado.pagado,actualizado.pendiente
+  ]);
   expect((await respuesta(revision,ruta+'/pagos','GET',undefined,200)).ok).toBe(true);
   await respuesta(gerencia,ruta+'/resumen','GET',undefined,403);
   await respuesta(proyectos,lista,'GET',undefined,403);

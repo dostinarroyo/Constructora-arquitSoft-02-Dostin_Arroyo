@@ -179,7 +179,7 @@ function mostrarResumenFin(datos,gastos,pagos) {
     const mes=c.registro.fin.slice(0,7);
     meses.set(mes,(meses.get(mes)||0)+c.registro.detalle.total);
   }
-  graficoFin('comparacion',datos ? [['Presupuesto',datos.contractual],['Costo real',datos.costo]] : []);
+  graficoFin('comparacion',datos ? [['Presupuesto',datos.presupuesto],['Costo real',datos.costo]] : []);
   graficoFin('evolucion',[...meses].sort(([a],[b])=>a.localeCompare(b)));
   graficoFin('recursos',datos?.recursos.map(c=>[c.recurso,c.total]) || []);
   graficoFin('avance',datos?.avance == null ? [] : [['Avance financiero',datos.avance]],n=>n.toFixed(2)+' %',100);

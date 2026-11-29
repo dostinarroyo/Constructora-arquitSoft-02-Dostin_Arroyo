@@ -5,6 +5,18 @@ info:
 servers:
   - url: /
 paths:
+  /sesion:
+    get:
+      summary: Consultar el usuario y rol de la sesión activa
+      security: [{sesion: []}]
+      responses:
+        "200": {description: Identidad y rol de la sesión.}
+        "401": {description: La sesión falta o ha caducado.}
+  /sesion/csrf:
+    get:
+      summary: Obtener el nombre de cabecera, parámetro y token CSRF de la sesión
+      responses:
+        "200": {description: Parámetros para iniciar sesión y realizar operaciones autenticadas.}
   /api/proyectos:
     get:
       summary: Listar obras registradas

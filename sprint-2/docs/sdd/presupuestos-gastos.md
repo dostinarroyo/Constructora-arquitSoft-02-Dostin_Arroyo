@@ -1,5 +1,9 @@
 # Presupuestos y gastos de obra
 
+## Conciliación de cierre
+
+El resumen financiero expone `contractual` y `presupuesto` como campos separados. El primero sigue la última versión con partidas contractuales y recurre al importe de la ficha si no existe esa versión. El segundo sigue la última revisión presupuestaria. [Criterio CT-01](./cierre-sprint-2.md#candidata-de-cierre-técnico)
+
 **Estado** Implementado y verificado con H2 y MySQL.
 
 [Presentación](../../src/main/java/com/constructora/modulos/finanzas/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/finanzas/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/finanzas/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)

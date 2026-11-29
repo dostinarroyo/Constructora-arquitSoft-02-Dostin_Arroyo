@@ -24,7 +24,7 @@ Amplía el requisito de gestión de usuarios del [Sprint 1](../../../docs/sprint
 - `mvn -o -f sprint-2/pom.xml test` con JDK 22 y H2. 12 pruebas aprobadas.
 - `node pruebas/e2e/usuarios.cjs` con Edge y H2 en memoria. Se verificaron alta desde el formulario, búsqueda por usuario y correo, indicadores, rechazo de duplicados, cambio de rol, restablecimiento, suspensión e invalidación de sesiones. Se verificó el acceso de Revisión al listado básico, el rechazo de rutas administrativas desde cuentas restringidas y el registro de altas, cambios y operaciones de Proyectos sin claves.
 - `node pruebas/e2e/reportes.cjs` pasó en la misma instancia, como comprobación de regresión.
-- Pendiente ejecutar la ampliación en MySQL. La auditoría comienza con esta versión y se limita a operaciones procesadas por la aplicación en los módulos instrumentados.
+- El recorrido de la ampliación pasó en la candidata con MySQL 8.0.46 aislado. La auditoría comienza con esta versión y se limita a operaciones procesadas por la aplicación en los módulos instrumentados. [Evidencia de cierre](./cierre-sprint-2.md#evidencia-de-la-candidata-2026-11-29)
 
 [Interfaz](../../src/main/resources/static/usuarios.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml) · [Prueba de Administración](../../pruebas/e2e/usuarios.cjs)
 

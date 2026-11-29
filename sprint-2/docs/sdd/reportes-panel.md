@@ -32,6 +32,8 @@ Cada reporte muestra una tabla consultable y permite descargar los mismos datos 
 
 ## Centro de reportes
 
+La proyección financiera y el resumen de Finanzas leen la misma vista `contrato_vigente_obra`. En Maquinaria, la utilización se agrupa por equipo y obra registrada en la bitácora. Se conserva también la asignación actual aunque carezca de uso en el período. [Criterios CT-01 y CT-02](./cierre-sprint-2.md#candidata-de-cierre-técnico)
+
 La ampliación de RF14 presenta siete categorías. RF15 conserva el panel gerencial como consulta complementaria. Las fuentes son registros operativos de Proyectos, Actividades, Almacén, Personal, Maquinaria y Finanzas. Las valorizaciones contractuales siguen la [matriz de expedientes](./presupuestos-gastos.md#finanzas-contractuales-y-cobranzas).
 
 | Criterio | Resultado observable |
@@ -53,7 +55,8 @@ La ampliación de RF14 presenta siete categorías. RF15 conserva el panel gerenc
 - [x] Conectar la interfaz, gráficos y exportaciones.
 - [x] Verificar filtros, totales y permisos con datos de prueba en H2.
 - [x] Verificar en H2 la paginación y el límite de exportación con 5001 obras.
-- [ ] Medir el rendimiento con volumen representativo de movimientos y concurrencia y repetir la verificación en MySQL.
+- [x] Repetir la verificación del centro en MySQL aislado y contrastar Finanzas con Reportes después de una revisión presupuestaria.
+- [ ] Medir el rendimiento con volumen representativo de movimientos y concurrencia de escritura.
 
 ### Cierre funcional del centro
 
@@ -80,4 +83,5 @@ La ampliación de RF14 presenta siete categorías. RF15 conserva el panel gerenc
 
 - `mvn -o -f sprint-2/pom.xml package`, con JDK 22, caché local de Maven y H2 en memoria. 12 pruebas aprobadas. Las [pruebas JDBC del centro](../../src/test/java/com/constructora/modulos/reportes/infraestructura/CentroReportesJdbcTest.java) cubren las siete categorías, obras homónimas, consumo, filtros, separación de presupuesto, valorización, cobro y saldo, y la paginación y el límite de exportación en un catálogo de 5001 obras.
 - `node sprint-2/pruebas/e2e/reportes.cjs`, con Edge y una instancia separada de H2 en memoria. El [flujo de reportes](../../pruebas/e2e/reportes.cjs) verificó el catálogo, las restricciones HTTP de Administrador y Proyectos, los filtros válidos e inválidos, el resultado vacío, la descarga CSV desde la interfaz, la correspondencia de la fila con CSV y la respuesta PDF y Excel desde la API.
-- Pendiente verificar impresión física, MySQL y rendimiento con datos representativos. Los expedientes vigentes registran partidas e importes del período. Los conceptos contractuales adicionales requieren que se incorporen al modelo de expedientes antes de mostrarlos en el centro.
+- La candidata pasó el E2E y la conciliación financiera con MySQL 8.0.46 aislado. [Evidencia de cierre](./cierre-sprint-2.md#evidencia-de-la-candidata-2026-11-29)
+- Pendiente verificar la impresión física y el rendimiento con datos representativos. Los expedientes vigentes registran partidas e importes del período. Los conceptos contractuales adicionales requieren que se incorporen al modelo de expedientes antes de mostrarlos en el centro.

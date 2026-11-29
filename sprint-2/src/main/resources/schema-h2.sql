@@ -361,6 +361,14 @@ CREATE TABLE IF NOT EXISTS expediente_finanzas (
     observaciones VARCHAR(1000), estado VARCHAR(24) NOT NULL, detalle CLOB NOT NULL,
     FOREIGN KEY (proyecto_id) REFERENCES proyectos(id)
 );
+CREATE OR REPLACE VIEW contrato_vigente_obra AS
+SELECT p.id AS proyecto_id, COALESCE(b.importe, i.importe) AS importe
+FROM proyectos p
+LEFT JOIN importe_contractual_proyecto i ON i.proyecto_id=p.id
+LEFT JOIN presupuestos b ON b.proyecto_id=p.id AND b.numero=(
+    SELECT MAX(c.version_numero) FROM contrato_finanzas c WHERE c.proyecto_id=p.id
+);
+
 CREATE TABLE IF NOT EXISTS ejecucion_valorizada (
     evento_id BIGINT PRIMARY KEY, expediente_id BIGINT NOT NULL,
     FOREIGN KEY (evento_id) REFERENCES evento_actividad(id),

@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDate;
@@ -50,6 +51,12 @@ class ExpedientesJdbc implements RepositorioExpedientes {
     public List<Partida> partidas(long obra,long version) {
         return jdbc.queryForList("SELECT partidas FROM contrato_finanzas WHERE proyecto_id=? AND version_numero=?",String.class,obra,version)
                 .stream().findFirst().map(s -> leer(s,new TypeReference<List<Partida>>() {})).orElse(List.of());
+    }
+
+    @Override
+    public Optional<BigDecimal> importeContractual(long obra) {
+        return jdbc.query("SELECT importe FROM contrato_vigente_obra WHERE proyecto_id=?",
+                (r,i)->r.getBigDecimal(1),obra).stream().filter(java.util.Objects::nonNull).findFirst();
     }
 
     public List<Registro> registros(Long obra) {

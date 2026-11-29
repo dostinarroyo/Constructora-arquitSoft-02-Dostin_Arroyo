@@ -5,6 +5,7 @@ import com.constructora.modulos.usuariosyroles.dominio.Cuenta;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.List;
@@ -38,6 +39,13 @@ class RepositorioCuentasJdbc implements RepositorioCuentas {
     }
 
     @Override
+    @Transactional
+    public void crearConPerfil(Cuenta cuenta, String nombres, String correo) {
+        crear(cuenta);
+        if (nombres != null || correo != null) guardarPerfil(cuenta.usuario(), nombres, correo);
+    }
+
+    @Override
     public List<Cuenta> listar() {
         return jdbc.query("SELECT usuario, hash_clave, rol, activa, revision FROM cuentas ORDER BY usuario", MAPA);
     }
@@ -52,10 +60,15 @@ class RepositorioCuentasJdbc implements RepositorioCuentas {
     }
 
     @Override
-    public boolean cambiarRolOperativo(String usuario, Cuenta.Rol rol) {
-        return jdbc.update("""
-                UPDATE cuentas SET rol=?,revision=revision+1 WHERE usuario=? AND rol<>'ADMINISTRADOR'
-                """,rol.name(),usuario)>0;
+    @Transactional
+    public boolean editarPerfil(String usuario, Cuenta.Rol rol, String nombres, String correo) {
+        var actual = jdbc.query("SELECT rol FROM cuentas WHERE usuario=? FOR UPDATE",
+                (r,i)->Cuenta.Rol.valueOf(r.getString(1)), usuario).stream().findFirst().orElse(null);
+        if (actual == null || actual != rol && (actual == Cuenta.Rol.ADMINISTRADOR || rol == Cuenta.Rol.ADMINISTRADOR))
+            return false;
+        if (actual != rol) jdbc.update("UPDATE cuentas SET rol=?,revision=revision+1 WHERE usuario=?",rol.name(),usuario);
+        guardarPerfil(usuario, nombres, correo);
+        return true;
     }
 
     @Override
@@ -83,9 +96,7 @@ class RepositorioCuentasJdbc implements RepositorioCuentas {
                 filtrados,List.of(Cuenta.Rol.values()),perfiles);
     }
 
-    @Override
-    public void guardarPerfil(String usuario, String nombres, String correo) {
-        jdbc.queryForObject("SELECT usuario FROM cuentas WHERE usuario=? FOR UPDATE", String.class, usuario);
+    private void guardarPerfil(String usuario, String nombres, String correo) {
         if (jdbc.queryForObject("SELECT COUNT(*) FROM perfil_cuenta WHERE usuario=?", Long.class, usuario)==0)
             jdbc.update("INSERT INTO perfil_cuenta VALUES (?,?,?)",usuario,nombres,correo);
         else jdbc.update("UPDATE perfil_cuenta SET nombres=?,correo=? WHERE usuario=?",nombres,correo,usuario);

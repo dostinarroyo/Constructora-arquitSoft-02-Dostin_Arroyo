@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
-import org.springframework.transaction.annotation.Transactional;
 import com.constructora.modulos.usuariosyroles.dominio.Administracion.Evento;
 import com.constructora.modulos.usuariosyroles.dominio.Administracion.Usuarios;
 
@@ -34,7 +33,6 @@ public class GestionarCuentas {
         return crear(usuario, clave, rol, null, null);
     }
 
-    @Transactional
     public Vista crear(String usuario, String clave, Rol rol, String nombres, String correo) {
         exigirRolOperativo(rol);
         usuario = usuario == null ? "" : usuario.strip().toLowerCase(Locale.ROOT);
@@ -43,8 +41,7 @@ public class GestionarCuentas {
         }
         var cuenta = new Cuenta(usuario, hash(clave), rol, true, 0);
         validarPerfil(nombres, correo);
-        cuentas.crear(cuenta);
-        if (nombres != null || correo != null) cuentas.guardarPerfil(usuario, nombres, correo);
+        cuentas.crearConPerfil(cuenta, nombres, correo);
         return Vista.de(cuenta);
     }
 
@@ -54,17 +51,10 @@ public class GestionarCuentas {
         return cuentas.actualizarOperativa(usuario, rol, activa);
     }
 
-    @Transactional
     public boolean editar(String usuario, Rol rol, String nombres, String correo) {
         validarPerfil(nombres, correo);
-        var actual = cuentas.buscar(usuario).orElse(null);
-        if (actual == null) return false;
-        if (rol != actual.rol()) {
-            exigirRolOperativo(rol);
-            if (!cuentas.cambiarRolOperativo(usuario, rol)) return false;
-        }
-        cuentas.guardarPerfil(usuario, nombres, correo);
-        return true;
+        if (rol == null) throw new IllegalArgumentException("Selecciona un rol.");
+        return cuentas.editarPerfil(usuario, rol, nombres, correo);
     }
 
     public boolean restablecer(String usuario, String clave) {

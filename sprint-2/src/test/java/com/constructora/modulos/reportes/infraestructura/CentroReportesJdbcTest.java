@@ -87,6 +87,25 @@ class CentroReportesJdbcTest {
     }
 
     @Test
+    void atribuyeCadaUsoDeMaquinariaASuObra() {
+        jdbc.update("UPDATE proyectos SET nombre='Obra actual' WHERE id=2");
+        jdbc.update("INSERT INTO equipos (id,nombre,estado,proyecto_id) VALUES (1,'Excavadora','ASIGNADA',2)");
+        jdbc.update("""
+                INSERT INTO bitacora_equipo (equipo_id,tipo,proyecto_id,fecha,horas,costo)
+                VALUES (1,'UTILIZACION',1,DATE '2026-03-01',3,90),
+                       (1,'UTILIZACION',2,DATE '2026-03-03',2,60)
+                """);
+        var general = new Filtros(null,null,null,null,null,null);
+        var primera = new Filtros(1L,null,null,null,null,null);
+        var todas = centro.consultar(Rol.PROYECTOS,Tipo.MAQUINARIA,general,1,10,false).orElseThrow();
+        var filtradas = centro.consultar(Rol.PROYECTOS,Tipo.MAQUINARIA,primera,1,10,false).orElseThrow();
+        assertEquals(2,todas.total());
+        assertEquals(todas.filas().get(0),filtradas.filas().get(0));
+        assertEquals(List.of("Obra","3","90"),todas.filas().get(0).datos().subList(4,7));
+        assertEquals(List.of("Obra actual","2","60"),todas.filas().get(1).datos().subList(4,7));
+    }
+
+    @Test
     void separaVersionContractualPresupuestoPagosYSaldo() {
         jdbc.update("""
                 INSERT INTO presupuestos (proyecto_id,numero,importe,fecha,usuario,motivo)
