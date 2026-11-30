@@ -58,3 +58,22 @@ Maven empaquetó la [imagen de cabecera](../../interfaz/imagenes/obra-cabecera.j
 La panorámica de Ayacucho es de [Eduardo Zambrano, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aerial_view_from_Ayacucho_(37038105980).jpg), bajo [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Se convirtió a WebP y se muestra con recorte adaptable y tratamiento de color CSS. Las imágenes de obra, recursos y valorización fueron generadas para el proyecto.
 
 En Windows pasaron cuatro pruebas JUnit y 25 Jest con H2 aislado, incluidas la portada autenticada y la negativa de acceso al resumen para Finanzas. En Edge se comprobó la portada y el cierre de sesión con los siete roles, el regreso mediante el logotipo, la restauración del gráfico dentro de Reportes, el bloqueo de Usuarios para Finanzas y la ausencia de desbordamiento a 390 px. Se revisaron capturas a 1440 y 390 px.
+
+## Presentación con profundidad visual
+
+El alcance se limita al acceso, la bienvenida, la barra superior y el menú lateral. [Actores y responsabilidades](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md).
+
+| Criterio | Verificación |
+|---|---|
+| UI-01 | En escritorio el menú pasa de 260 a 72 px, conserva la selección y recuerda la preferencia por cuenta. Los iconos ofrecen etiquetas al pasar el cursor o recibir foco. |
+| UI-02 | En móvil el menú se abre desde la barra superior y se cierra al navegar, pulsar Escape o tocar el fondo. |
+| UI-03 | El inicio de sesión y la bienvenida conservan su diseño anterior. La preferencia de movimiento reducido desactiva las transiciones del menú lateral. |
+| UI-04 | Swagger continúa en `/swagger.html`. Los recorridos existentes conservan los permisos, formularios y operaciones. |
+
+Plan de presentación. Mantener el mismo menú y la navegación por fragmentos, añadir controles accesibles y conservar los estilos originales del acceso y la bienvenida. Dominio, aplicación e infraestructura se usan como referencia para verificar que los recorridos y permisos se preservan.
+
+En la primera revisión visual, Maven aprobó 15 pruebas JUnit. Con H2 en memoria aprobaron 36 pruebas Jest, los ocho recorridos Playwright y la [prueba de acceso y menú](../../pruebas/e2e/menu.cjs). En Edge se comprobó el inicio de sesión a 390 px sin desbordamiento horizontal.
+
+La revisión de la bienvenida restauró los estilos de acceso. La maqueta cargó por HTTP y se revisó la bienvenida en Edge a 1440 y 390 px, sin desbordamiento a 390 px. Volvieron a pasar 15 pruebas JUnit, 36 de Jest, los ocho recorridos Playwright y la prueba del menú con H2 en memoria.
+
+Por preferencia del usuario, se retiró la maqueta y se restauraron las reglas de bienvenida del respaldo `respaldo/antes-ui-3d`. Se volvió a generar el JAR y pasó la prueba de acceso y menú con H2 en memoria.

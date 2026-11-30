@@ -240,7 +240,7 @@ async function prepararSesion() {
     if (!puedeConsultarMaquinaria) desactivarEnlace('#maquinaria');
     if (!puedeConsultarReportes) desactivarEnlace('#reportes');
     const usuarios = usuario.rol === 'ADMINISTRADOR' ? prepararUsuarios() : null;
-    prepararNavegacion(usuario.rol);
+    prepararNavegacion(usuario.rol, usuario.usuario);
     await usuarios;
     if (puedeConsultarFinanzas) {
       await cargarObras();
@@ -270,12 +270,14 @@ function mostrarCuenta(usuario) {
   document.querySelector('#menu-cuenta').hidden = false;
 }
 
-function prepararNavegacion(rol) {
+function prepararNavegacion(rol, usuario) {
   const puedeVerResumen = rol === 'GERENCIA';
   const portada = document.querySelector('.marca-portada');
   const enlaces = [portada, ...document.querySelectorAll('.menu-modulos a')];
   const secciones = document.querySelectorAll('main > section');
   const titulo = document.querySelector('#modulo-activo');
+  const ubicacion = document.querySelector('#ubicacion-modulo');
+  prepararMenuLateral(usuario, enlaces);
   let reportesPreparados;
   const iconos = ['building-2', 'clipboard-list', 'boxes', 'users', 'truck', 'database', 'chart-no-axes-combined', 'shield-check'];
   document.querySelectorAll('.menu-modulos li').forEach((item, indice) => {
@@ -292,6 +294,7 @@ function prepararNavegacion(rol) {
     const destino = activo.hash.slice(1);
     if (location.hash !== activo.hash) history.replaceState(null, '', activo.hash);
     titulo.hidden = activo === portada || destino === 'proyectos';
+    ubicacion.textContent = activo === portada ? 'Inicio' : 'Inicio / ' + activo.firstChild.textContent.trim();
     if (!titulo.hidden) titulo.textContent = activo.firstChild.textContent.trim();
 
     for (const enlace of enlaces) {
@@ -317,6 +320,87 @@ function prepararNavegacion(rol) {
 
   mostrarVista(false);
   window.addEventListener('hashchange', () => mostrarVista(true));
+}
+
+function prepararMenuLateral(usuario, enlaces) {
+  const espacio = document.querySelector('.espacio-trabajo');
+  const lateral = document.querySelector('#menu-lateral');
+  const alternar = document.querySelector('#alternar-lateral');
+  const abrir = document.querySelector('#abrir-lateral-movil');
+  const etiqueta = document.querySelector('#etiqueta-menu');
+  const movil = window.matchMedia('(max-width: 48rem)');
+  const clave = 'constructorasys.menu.' + usuario;
+  let contraido = false;
+  let abierto = false;
+  try { contraido = localStorage.getItem(clave) === 'contraido'; } catch {}
+
+  function actualizar() {
+    espacio.classList.toggle('menu-contraido', !movil.matches && contraido);
+    espacio.classList.toggle('menu-movil-abierto', movil.matches && abierto);
+    lateral.inert = movil.matches && !abierto;
+    abrir.setAttribute('aria-expanded', String(abierto));
+    alternar.setAttribute('aria-expanded', String(movil.matches ? abierto : !contraido));
+    alternar.setAttribute('aria-label', movil.matches ? 'Cerrar menú' : contraido ? 'Expandir menú' : 'Contraer menú');
+    etiqueta.hidden = true;
+  }
+
+  function cerrar(restaurarFoco) {
+    abierto = false;
+    actualizar();
+    if (restaurarFoco) abrir.focus();
+  }
+
+  alternar.addEventListener('click', () => {
+    if (movil.matches) return cerrar(true);
+    contraido = !contraido;
+    try { localStorage.setItem(clave, contraido ? 'contraido' : 'expandido'); } catch {}
+    actualizar();
+  });
+  abrir.addEventListener('click', () => {
+    abierto = true;
+    actualizar();
+    alternar.focus();
+  });
+  document.querySelector('.fondo-menu-movil').addEventListener('click', () => cerrar(true));
+  movil.addEventListener('change', () => cerrar(movil.matches && lateral.contains(document.activeElement)));
+  lateral.addEventListener('scroll', () => { etiqueta.hidden = true; });
+  document.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') {
+      etiqueta.hidden = true;
+      if (abierto && movil.matches) cerrar(true);
+    }
+    if (evento.key !== 'Tab' || !abierto || !movil.matches) return;
+    const controles = [...lateral.querySelectorAll('a[href], button')];
+    const primero = controles[0];
+    const ultimo = controles.at(-1);
+    if (evento.shiftKey && document.activeElement === primero || !evento.shiftKey && document.activeElement === ultimo) {
+      evento.preventDefault();
+      (evento.shiftKey ? ultimo : primero).focus();
+    }
+  });
+
+  for (const enlace of enlaces) {
+    const nombre = enlace.getAttribute('aria-label') || enlace.firstChild.textContent.trim();
+    enlace.setAttribute('aria-label', nombre);
+    function mostrarEtiqueta() {
+      if (movil.matches || !contraido) return;
+      const rect = enlace.getBoundingClientRect();
+      etiqueta.textContent = nombre;
+      etiqueta.style.left = rect.right + 12 + 'px';
+      etiqueta.style.top = rect.top + rect.height / 2 + 'px';
+      etiqueta.hidden = false;
+    }
+    enlace.addEventListener('mouseenter', mostrarEtiqueta);
+    enlace.addEventListener('focus', mostrarEtiqueta);
+    enlace.addEventListener('mouseleave', () => { etiqueta.hidden = true; });
+    enlace.addEventListener('blur', () => { etiqueta.hidden = true; });
+    enlace.addEventListener('click', () => {
+      etiqueta.hidden = true;
+      if (abierto && movil.matches) cerrar(enlace.hash === location.hash);
+    });
+  }
+  window.addEventListener('hashchange', () => { if (abierto) cerrar(false); });
+  actualizar();
 }
 
 function desactivarEnlace(destino) {

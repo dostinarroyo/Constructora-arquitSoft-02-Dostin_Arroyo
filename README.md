@@ -54,7 +54,7 @@ sprint-2/
 
 Toma como ejemplo una salida de material. Abre [la pantalla de Almacén](./sprint-2/interfaz/scripts/almacen.js), luego [su controlador Java](./sprint-2/modulos/com/constructora/modulos/materialesyalmacen/presentacion/AlmacenController.java) y finalmente [la prueba de integración](./sprint-2/pruebas/jest/almacen.test.js). Esa secuencia muestra cómo la pantalla envía una petición a la API, cómo el servidor procesa el movimiento y cómo se verifica el saldo resultante. El ejemplo corresponde a **AC04, Integridad de la información**.
 
-- [Ver las operaciones de la API en OpenAPI](./sprint-2/interfaz/api/openapi.yaml). Con la aplicación activa también puedes abrir **Documentación API** desde el menú.
+- [Ver las operaciones de la API en OpenAPI](./sprint-2/interfaz/api/openapi.yaml). Con la aplicación activa y una sesión iniciada, abre `/swagger.html` para usar Swagger.
 - [Ver qué se probó y qué quedó pendiente](./sprint-2/docs/sdd/cierre-sprint-2.md). Los resultados de la última verificación documentada están en la sección **Evidencia de la candidata**.
 - [Ver cómo GitHub ejecuta las pruebas](./.github/workflows/sprint-2.yml).
 

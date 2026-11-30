@@ -71,6 +71,7 @@ async function probar() {
       await pagina.locator('#lista-actividades').getByText(tarea, { exact: true }).waitFor();
     }
     await pagina.setViewportSize({ width: 390, height: 844 });
+    await pagina.getByRole('button', { name: 'Abrir menú' }).click();
     await pagina.locator('.menu-modulos a[href="#proyectos"]').click();
     assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth), 390);
     await fila.getByRole('button', { name: 'Ver ' + nombre }).click();

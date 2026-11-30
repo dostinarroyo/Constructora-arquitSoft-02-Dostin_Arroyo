@@ -22,11 +22,16 @@
 </head>
 <body>
   <div class="espacio-trabajo">
-    <aside class="lateral">
-      <a href="#inicio" class="marca marca-portada" aria-label="ConstructoraSys, volver a la bienvenida">
-        <span class="marca-icono" aria-hidden="true"></span>
-        <span><strong>Constructora<span>Sys</span></strong><small>Gestión y valorización de obras</small></span>
-      </a>
+    <aside class="lateral" id="menu-lateral">
+      <div class="lateral-cabecera">
+        <a href="#inicio" class="marca marca-portada" aria-label="ConstructoraSys, volver a la bienvenida">
+          <span class="marca-icono" aria-hidden="true"></span>
+          <span><strong>Constructora<span>Sys</span></strong><small>Gestión y valorización de obras</small></span>
+        </a>
+        <button class="control-lateral" id="alternar-lateral" type="button" aria-label="Contraer menú" aria-controls="menu-lateral" aria-expanded="true">
+          <i data-lucide="chevrons-left" aria-hidden="true"></i>
+        </button>
+      </div>
       <nav aria-labelledby="titulo-menu">
         <h2 id="titulo-menu">Módulos</h2>
         <ul class="menu-modulos">
@@ -40,14 +45,21 @@
           <li id="menu-usuarios"><span>Usuarios y roles</span></li>
         </ul>
       </nav>
-      <a class="enlace-api" href="/swagger.html"><i data-lucide="book-open" aria-hidden="true"></i>Documentación API</a>
       <svg class="silueta-obra" viewBox="0 0 240 142" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M4 136h232M20 136V67h58v69M30 67V49m17 18V49m19 18V49M21 86h56M21 105h56M21 124h56M39 68v67m20-67v67M88 136v-27h23v27m4 0V91h30v45m-24-36h17m-17 10h17m-17 10h17m46 16V24h12v112M69 31h154v9H69zm0 0 121-23 33 23M190 8v16m-14 7 12 9 10-9 10 9 10-9M76 32l10 8 11-8 11 8 11-8 11 8 11-8 11 8 11-8 11 8m-76 0v20m0 0c-5 0-5 7 0 7h3m83-11 12 12-12 12 12 12-12 12 12 12-12 12m24 7v-39m11 39v-44"/>
       </svg>
     </aside>
+    <div class="fondo-menu-movil" aria-hidden="true"></div>
+    <div class="etiqueta-menu" id="etiqueta-menu" aria-hidden="true" hidden></div>
     <main>
       <header class="cabecera-trabajo">
         <div class="barra-superior">
+          <div class="ubicacion-trabajo">
+            <button class="control-lateral" id="abrir-lateral-movil" type="button" aria-label="Abrir menú" aria-controls="menu-lateral" aria-expanded="false">
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+            <span id="ubicacion-modulo" aria-hidden="true">Inicio</span>
+          </div>
           <div class="fecha-portada"><i data-lucide="calendar-days" aria-hidden="true"></i><time id="fecha-portada"></time></div>
           <details class="menu-cuenta" id="menu-cuenta" hidden>
             <summary>
