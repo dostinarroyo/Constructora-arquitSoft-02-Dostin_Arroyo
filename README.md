@@ -6,21 +6,21 @@ el importe de un período con la ejecución registrada del proyecto.
 
 ## Sprint 1 · Análisis y arquitectura
 
-- [Documento de Diseño de Software de ConstructoraSys](./docs/sdd-constructora-sys.md)
-- [Análisis del sistema](./docs/sprint-1/docs/01-analisis-de-sistema/README.md)
-- [Arquitectura de software](./docs/sprint-1/docs/02-arquitectura-software/README.md)
-- [Diseño de software](./docs/sprint-1/docs/03-diseno-de-software/README.md)
-- [Modelo C4](./docs/sprint-1/docs/04-modelo-c4/README.md)
-- [Diagramas e imágenes](./docs/sprint-1/img/README.md)
+- [Documento de Diseño de Software de ConstructoraSys](./sprint-1/sdd-constructora-sys.md)
+- [Análisis del sistema](./sprint-1/docs/01-analisis-de-sistema/README.md)
+- [Arquitectura de software](./sprint-1/docs/02-arquitectura-software/README.md)
+- [Diseño de software](./sprint-1/docs/03-diseno-de-software/README.md)
+- [Modelo C4](./sprint-1/docs/04-modelo-c4/README.md)
+- [Diagramas e imágenes](./sprint-1/img/README.md)
 
 ### Documentación de valorización de obra
 
-- [Adenda al Sprint 1 y alcance prioritario](./docs/sprint-1/valorizacion/adenda-sprint-1.md)
-- [SDD de valorización de obra](./docs/sprint-1/valorizacion/sdd-valorizacion.md)
-- [Diseño de arquitectura y vistas C4](./docs/sprint-1/valorizacion/diseno-c4-valorizacion.md)
-- [Plan de validación y entregables](./docs/sprint-1/valorizacion/plan-validacion.md)
+- [Adenda al Sprint 1 y alcance prioritario](./sprint-1/valorizacion/adenda-sprint-1.md)
+- [SDD de valorización de obra](./sprint-1/valorizacion/sdd-valorizacion.md)
+- [Diseño de arquitectura y vistas C4](./sprint-1/valorizacion/diseno-c4-valorizacion.md)
+- [Plan de validación y entregables](./sprint-1/valorizacion/plan-validacion.md)
 
-## Sprint 2 · Software
+## Sprint 2 · Mapa del proyecto
 
 - [Especificaciones y flujo de desarrollo SDD](./sprint-2/docs/sdd/README.md)
 
@@ -29,21 +29,36 @@ Si vas a revisar el código, empieza por estas carpetas:
 ```text
 sprint-2/
 ├── docs/sdd/            Especificaciones y evidencias
-├── src/main/
-│   ├── java/            Backend Java, organizado por módulo
-│   └── resources/       Interfaz web, configuración y esquemas de base de datos
-├── src/test/            Pruebas unitarias Java
+├── interfaz/
+│   ├── paginas/         HTML de inicio y acceso
+│   ├── estilos/         CSS
+│   ├── scripts/         JavaScript propio de los módulos
+│   ├── imagenes/        Fotografías y portadas
+│   ├── fuentes/         Tipografía y licencia
+│   ├── librerias/       Lucide y Chart.js
+│   └── api/             OpenAPI y página Swagger
+├── modulos/            Código Java de los ocho módulos y arranque del servidor
+├── base-de-datos/      Esquemas H2 y MySQL y configuración de la aplicación
 ├── pruebas/
-│   ├── jest/            Pruebas de integración
-│   └── k6/              Pruebas de carga
+│   ├── junit/           Pruebas Java de reglas, arquitectura y persistencia
+│   ├── jest/            Pruebas de JavaScript y de integración HTTP
+│   ├── e2e/             Recorridos de los módulos en el navegador con Playwright
+│   ├── postman/         Colección de peticiones ejecutable con Newman
+│   └── k6/              Escenarios de carga y rendimiento
 ├── pom.xml              Configuración de Maven
 ├── package.json         Configuración de las pruebas JavaScript
 └── package-lock.json    Versiones de las dependencias de JavaScript
 ```
 
-Puedes plegar `node_modules/`, `target/` y `coverage/` en tu editor.
-Contienen dependencias instaladas, el JAR y otros archivos de compilación,
-y los informes de cobertura, respectivamente. Git ignora esas carpetas.
+### Recorrido para una demostración
+
+Toma como ejemplo una salida de material. Abre [la pantalla de Almacén](./sprint-2/interfaz/scripts/almacen.js), luego [su controlador Java](./sprint-2/modulos/com/constructora/modulos/materialesyalmacen/presentacion/AlmacenController.java) y finalmente [la prueba de integración](./sprint-2/pruebas/jest/almacen.test.js). Esa secuencia muestra cómo la pantalla envía una petición a la API, cómo el servidor procesa el movimiento y cómo se verifica el saldo resultante. El ejemplo corresponde a **AC04, Integridad de la información**.
+
+- [Ver las operaciones de la API en OpenAPI](./sprint-2/interfaz/api/openapi.yaml). Con la aplicación activa también puedes abrir **Documentación API** desde el menú.
+- [Ver qué se probó y qué quedó pendiente](./sprint-2/docs/sdd/cierre-sprint-2.md). Los resultados de la última verificación documentada están en la sección **Evidencia de la candidata**.
+- [Ver cómo GitHub ejecuta las pruebas](./.github/workflows/sprint-2.yml).
+
+VS Code oculta de su Explorador las carpetas generadas `node_modules/`, `target/` y `coverage/`, además de `datos/` que contiene la base local. Puedes acceder a ellas desde la terminal o el explorador del sistema.
 
 La aplicación integrada está en [sprint-2/](./sprint-2/). El
 [recorrido por roles](./sprint-2/docs/sdd/alcance-proyecto.md) cubre los ocho módulos.

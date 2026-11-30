@@ -59,6 +59,41 @@
 
     <build>
         <finalName>${constructora.jar.name}</finalName>
+        <sourceDirectory>modulos</sourceDirectory>
+        <testSourceDirectory>pruebas/junit</testSourceDirectory>
+        <resources>
+            <resource>
+                <directory>base-de-datos</directory>
+            </resource>
+            <resource>
+                <directory>interfaz/paginas</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/estilos</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/scripts</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/imagenes</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/fuentes</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/librerias</directory>
+                <targetPath>static</targetPath>
+            </resource>
+            <resource>
+                <directory>interfaz/api</directory>
+                <targetPath>static</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.jacoco</groupId>

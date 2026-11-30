@@ -19,7 +19,7 @@ backend. Tiene tres objetivos:
 ## 2. Estructura de carpetas
 
 ```text
-src/main/java/com/constructora/
+modulos/com/constructora/
 ├── configuracion/
 │   └── seguridad/
 │       └── SeguridadConfiguracion.java

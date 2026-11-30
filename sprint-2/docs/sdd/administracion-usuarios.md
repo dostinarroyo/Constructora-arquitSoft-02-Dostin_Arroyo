@@ -2,7 +2,7 @@
 
 ## Administración de usuarios y accesos
 
-Amplía el requisito de gestión de usuarios del [Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) y conserva la matriz RF14. La consulta básica de Revisión conserva su alcance. Los datos de contacto, el último acceso y la auditoría son exclusivos de Administración.
+Amplía el requisito de gestión de usuarios del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) y conserva la matriz RF14. La consulta básica de Revisión conserva su alcance. Los datos de contacto, el último acceso y la auditoría son exclusivos de Administración.
 
 | Criterio | Verificación |
 |---|---|
@@ -26,19 +26,19 @@ Amplía el requisito de gestión de usuarios del [Sprint 1](../../../docs/sprint
 - `node pruebas/e2e/reportes.cjs` pasó en la misma instancia, como comprobación de regresión.
 - El recorrido de la ampliación pasó en la candidata con MySQL 8.0.46 aislado. La auditoría comienza con esta versión y se limita a operaciones procesadas por la aplicación en los módulos instrumentados. [Evidencia de cierre](./cierre-sprint-2.md#evidencia-de-la-candidata-2026-11-29)
 
-[Interfaz](../../src/main/resources/static/usuarios.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml) · [Prueba de Administración](../../pruebas/e2e/usuarios.cjs)
+[Interfaz](../../interfaz/scripts/usuarios.js) · [OpenAPI](../../interfaz/api/openapi.yaml) · [Prueba de Administración](../../pruebas/e2e/usuarios.cjs)
 
 ## Alcance anterior
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/usuariosyroles/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/usuariosyroles/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/usuariosyroles/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/usuariosyroles/infraestructura/) · [Pruebas](../../pruebas/jest/inicio-sesion.test.js)
+[Presentación](../../modulos/com/constructora/modulos/usuariosyroles/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/usuariosyroles/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/usuariosyroles/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/usuariosyroles/infraestructura/) · [Pruebas](../../pruebas/jest/inicio-sesion.test.js)
 
 ## Especificación
 
 El administrador consulta cuentas y crea cuentas activas con un rol operativo. Puede cambiar el rol o desactivar una cuenta operativa. La cuenta inicial de administración se configura por entorno y conserva el acceso de recuperación. Los nuevos permisos se comprueban en la sesión siguiente. La desactivación y los cambios de rol invalidan el acceso de las sesiones anteriores en la siguiente petición.
 
-[RF16 y HU01](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Inicio de sesión](./inicio-sesion.md)
+[RF16 y HU01](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Inicio de sesión](./inicio-sesion.md)
 
 ## Criterios de aceptación
 

@@ -4,7 +4,7 @@
 
 ## Especificación
 
-El usuario puede dar de alta una obra por nombre y seleccionarla del catálogo al preparar una valorización. El alta y el listado cubren parte de [RF01](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La modificación y el seguimiento de avance quedan fuera del flujo actual.
+El usuario puede dar de alta una obra por nombre y seleccionarla del catálogo al preparar una valorización. El alta y el listado cubren parte de [RF01](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La modificación y el seguimiento de avance quedan fuera del flujo actual.
 
 ## Criterios de aceptación
 
@@ -19,7 +19,7 @@ El usuario puede dar de alta una obra por nombre y seleccionarla del catálogo a
 
 | Capa | Tarea realizada | Código |
 |---|---|---|
-| Presentación | Exponer el alta y el listado y enlazar el catálogo con el formulario. | [ProyectoController](../../src/main/java/com/constructora/modulos/proyectos/presentacion/ProyectoController.java) · [Interfaz](../../src/main/resources/static/valorizacion.js) |
-| Aplicación | Validar y normalizar el nombre y delegar el almacenamiento mediante un puerto. | [GestionarProyectos](../../src/main/java/com/constructora/modulos/proyectos/aplicacion/caso/GestionarProyectos.java) · [RepositorioProyectos](../../src/main/java/com/constructora/modulos/proyectos/aplicacion/puerto/salida/RepositorioProyectos.java) |
-| Dominio | Representar una obra con identificador y nombre. | [Proyecto](../../src/main/java/com/constructora/modulos/proyectos/dominio/Proyecto.java) |
-| Infraestructura | Insertar y listar proyectos mediante JDBC. | [RepositorioProyectosJdbc](../../src/main/java/com/constructora/modulos/proyectos/infraestructura/persistencia/RepositorioProyectosJdbc.java) |
+| Presentación | Exponer el alta y el listado y enlazar el catálogo con el formulario. | [ProyectoController](../../modulos/com/constructora/modulos/proyectos/presentacion/ProyectoController.java) · [Interfaz](../../interfaz/scripts/valorizacion.js) |
+| Aplicación | Validar y normalizar el nombre y delegar el almacenamiento mediante un puerto. | [GestionarProyectos](../../modulos/com/constructora/modulos/proyectos/aplicacion/caso/GestionarProyectos.java) · [RepositorioProyectos](../../modulos/com/constructora/modulos/proyectos/aplicacion/puerto/salida/RepositorioProyectos.java) |
+| Dominio | Representar una obra con identificador y nombre. | [Proyecto](../../modulos/com/constructora/modulos/proyectos/dominio/Proyecto.java) |
+| Infraestructura | Insertar y listar proyectos mediante JDBC. | [RepositorioProyectosJdbc](../../modulos/com/constructora/modulos/proyectos/infraestructura/persistencia/RepositorioProyectosJdbc.java) |

@@ -1,8 +1,27 @@
 # Cierre del Sprint 2 de ConstructoraSys
 
+## Organización de las carpetas del Sprint 2
+
+El Explorador muestra las carpetas físicas `interfaz/`, `modulos/`, `base-de-datos/` y `pruebas/` en el primer nivel. La reorganización conserva las cuatro capas dentro de cada módulo y los paquetes Java existentes. Maven compila desde `modulos/` y `pruebas/junit/`, empaqueta la interfaz en `static/` y coloca el esquema y la configuración en la raíz de los recursos.
+
+| Criterio | Aceptación |
+|---|---|
+| ORG-01 | Las carpetas reales se pueden abrir directamente desde `sprint-2/`. Los enlaces de la documentación y las rutas de las pruebas apuntan a la nueva ubicación. |
+| ORG-02 | Un empaquetado desde una copia sin artefactos previos compila Java y conserva las rutas HTTP estáticas, los contratos REST y la inicialización de la base. |
+| ORG-03 | Las pruebas JUnit, Jest y Playwright se ejecutan sobre los nuevos directorios sin cambios en las reglas de negocio o en la interfaz. |
+
+- Dominio, aplicación e infraestructura. Mover sus archivos Java con los paquetes actuales. Ajustar la ruta de la prueba de arquitectura.
+- Presentación. Mover Java y recursos web. Conservar los nombres y rutas HTTP que usa el navegador.
+- Pruebas y documentación. Mover JUnit a `pruebas/junit/`. Actualizar Maven, Jest, fixtures Playwright y enlaces SDD.
+- Recursos de presentación. Separar páginas, estilos, scripts propios, imágenes, fuentes, librerías y documentación de la API. Maven copia el contenido de cada carpeta a `static/`, de modo que el navegador conserva las rutas HTTP existentes. Verificar el empaquetado, el contrato OpenAPI y la carga de recursos desde el JAR.
+
+**Verificado.** Maven generó el JAR desde una copia limpia con 14 pruebas JUnit aprobadas. El JAR arrancó con H2 en memoria y pasó los ocho recorridos Playwright. Una ejecución aislada de Jest aprobó las 36 pruebas con la búsqueda limitada a `pruebas/jest/`. Se verificaron 131 enlaces actualizados en README y SDD.
+
+Después de separar la interfaz en subcarpetas, un nuevo empaquetado limpio conservó los 32 recursos en sus rutas estáticas. Pasaron 14 pruebas JUnit, 36 Jest y los recorridos de Proyectos y Actividades que cargan imágenes, con H2 en memoria.
+
 ## Candidata de cierre técnico
 
-[RF14 y requisitos financieros](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Finanzas](./presupuestos-gastos.md) · [Reportes](./reportes-panel.md).
+[RF14 y requisitos financieros](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Finanzas](./presupuestos-gastos.md) · [Reportes](./reportes-panel.md).
 
 | Criterio | Aceptación |
 |---|---|
@@ -91,13 +110,13 @@ La entrega se demuestra en la PC. El flujo usa partidas ingresadas manualmente y
 | Guardado y consulta | Validación local sobre H2 y MySQL. [Especificación](./guardado-consulta-valorizaciones.md) |
 | Pruebas locales | Cuatro pruebas JUnit y quince Jest en cada base para la versión con permisos. [Evidencia de verificación](./permisos-valorizacion.md) |
 | Carga y caché | Mediciones locales de cálculo y consulta en el plan de validación. |
-| Permisos y reglas de negocio | Finanzas calcula, guarda y consulta. Quedan por definir el origen de las partidas y la política de correcciones. [Permisos](./permisos-valorizacion.md) · [Reglas pendientes](../../../docs/sprint-1/valorizacion/sdd-valorizacion.md) |
+| Permisos y reglas de negocio | Finanzas calcula, guarda y consulta. Quedan por definir el origen de las partidas y la política de correcciones. [Permisos](./permisos-valorizacion.md) · [Reglas pendientes](../../../sprint-1/valorizacion/sdd-valorizacion.md) |
 | Rendimiento con MySQL | Medición local con k6 y la API protegida. Se cumplieron los umbrales exploratorios en ambas configuraciones. |
 | GitHub Actions | Flujo configurado. Obtener una ejecución remota y comprobar sus artefactos. |
 | Entorno de entrega | Demostración local confirmada. El dominio y el despliegue público quedan fuera de esta demostración. |
 | Demostración y documentación final | JAR compilado y recorrido de la API verificado en la PC. Guion para presentar el flujo en el navegador y especificaciones enlazadas a la versión probada. |
 
-[Plan de validación y resultados](../../../docs/sprint-1/valorizacion/plan-validacion.md)
+[Plan de validación y resultados](../../../sprint-1/valorizacion/plan-validacion.md)
 
 ## Consultas con MySQL y caché
 

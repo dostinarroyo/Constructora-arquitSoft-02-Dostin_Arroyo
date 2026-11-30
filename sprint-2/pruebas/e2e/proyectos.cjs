@@ -31,7 +31,7 @@ async function probar() {
       responsable: 'Residente de ensayo', inicio: '2026-11-20', finEstimado: '2026-10-20',
       descripcion: 'Verificación automatizada del flujo de proyectos.', presupuestoContractual: '123456.78'
     })) await alta.locator('[name="' + campo + '"]').fill(valor);
-    await alta.locator('[name="foto"]').setInputFiles('src/main/resources/static/portada-recursos.webp');
+    await alta.locator('[name="foto"]').setInputFiles('interfaz/imagenes/portada-recursos.webp');
     await alta.getByRole('button', { name: 'Registrar proyecto' }).click();
     await alta.getByText('El fin estimado debe ser igual o posterior al inicio.').waitFor();
     await alta.locator('[name="finEstimado"]').fill('2027-03-01');

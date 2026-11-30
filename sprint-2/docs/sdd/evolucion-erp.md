@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-El [alcance integrado](./alcance-proyecto.md) y los [RF01–RF16 del Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) son la línea de base. Revisión dispone de acceso de lectura. Los formularios de registro o modificación aparecen con el rol operativo correspondiente.
+El [alcance integrado](./alcance-proyecto.md) y los [RF01–RF16 del Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) son la línea de base. Revisión dispone de acceso de lectura. Los formularios de registro o modificación aparecen con el rol operativo correspondiente.
 
 | Módulo | Capacidad existente | Ampliación solicitada o decisión pendiente |
 |---|---|---|
@@ -44,8 +44,8 @@ Los catálogos contractuales, las aprobaciones, los pagos, la programación deta
 
 ## Implementación y verificación
 
-- [Interfaz](../../src/main/resources/static/index.html), [navegación](../../src/main/resources/static/valorizacion.js), [Inicio](../../src/main/resources/static/reportes.js) y [pestañas](../../src/main/resources/static/finanzas-obra.js).
-- [Adaptador JDBC](../../src/main/java/com/constructora/modulos/reportes/infraestructura/FuenteReportesJdbc.java) y [pruebas de integración](../../pruebas/jest/modulos-integrados.test.js).
+- [Interfaz](../../interfaz/paginas/index.html), [navegación](../../interfaz/scripts/valorizacion.js), [Inicio](../../interfaz/scripts/reportes.js) y [pestañas](../../interfaz/scripts/finanzas-obra.js).
+- [Adaptador JDBC](../../modulos/com/constructora/modulos/reportes/infraestructura/FuenteReportesJdbc.java) y [pruebas de integración](../../pruebas/jest/modulos-integrados.test.js).
 - Se sirven localmente Inter, Lucide y Chart.js con sus licencias. El panel conserva las cifras del gráfico en una lista accesible.
 - Maven ejecutó cuatro pruebas JUnit en Windows. Jest ejecutó 25 pruebas con H2 aislado. En Edge, la cuenta Revisión abrió Inicio con seis indicadores y Los Cedros en la tabla. Se comprobaron los iconos, el gráfico, la búsqueda, las pestañas de Finanzas y el ancho de 390 px. Queda pendiente ejecutar esta revisión contra MySQL.
 - `k6 run --quiet pruebas/k6/valorizacion.js` pasó 15 de 15 verificaciones de cálculo y registró cero errores HTTP con dos usuarios virtuales y tramos de un segundo sobre la demo H2.

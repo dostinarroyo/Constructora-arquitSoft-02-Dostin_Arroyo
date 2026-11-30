@@ -16,7 +16,7 @@ class ArquitecturaTest {
     @Test
     void elNucleoNoImportaAdaptadoresNiSpring() throws Exception {
         var infracciones = new ArrayList<String>();
-        try (var archivos = Files.walk(Path.of("src/main/java/com/constructora/modulos"))) {
+        try (var archivos = Files.walk(Path.of("modulos/com/constructora/modulos"))) {
             for (var archivo : archivos.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String ruta = archivo.toString().replace('\\', '/');
                 boolean dominio = ruta.contains("/dominio/");

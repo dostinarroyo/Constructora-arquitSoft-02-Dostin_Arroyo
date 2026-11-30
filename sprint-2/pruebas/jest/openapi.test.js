@@ -2,8 +2,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('js-yaml');
 
-const recursos = path.resolve(__dirname, '../../src/main/resources/static');
-const modulos = path.resolve(__dirname, '../../src/main/java/com/constructora/modulos');
+const recursos = path.resolve(__dirname, '../../interfaz/api');
+const modulos = path.resolve(__dirname, '../../modulos/com/constructora/modulos');
 const rutas = yaml.load(fs.readFileSync(path.join(recursos, 'openapi.yaml'), 'utf8'));
 const normalizar = ruta => ruta.replace(/\{[^}]+\}/g, '{}');
 

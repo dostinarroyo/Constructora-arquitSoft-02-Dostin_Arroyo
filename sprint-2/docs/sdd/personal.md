@@ -2,9 +2,9 @@
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/personal/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/personal/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/personal/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/personal/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
+[Presentación](../../modulos/com/constructora/modulos/personal/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/personal/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/personal/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/personal/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
 
-[RF08–RF09 y política de reportes](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+[RF08–RF09 y política de reportes](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
 
 Personal registra, modifica y consulta trabajadores con nombres, apellidos, DNI, cargo y estado activo o inactivo. El DNI peruano se conserva como texto de ocho dígitos y es único. Personal y Proyectos consultan y gestionan asignaciones. Proyectos trabaja con nombres y cargo de la ficha y carece de acceso al DNI. Una actividad asignada debe pertenecer a la obra elegida. Se conservan las asignaciones de trabajadores inactivos y se rechaza crearles una asignación nueva. El reporte agregado de Gerencia omite los datos personales individuales.
 
@@ -50,13 +50,13 @@ RF08 y RF09 cubren ficha y asignación. Las vigencias, asistencia y costos son a
 | Infraestructura | Agregar tablas de extensión para ficha, catálogo, vigencia, baja, asistencia y costo. Bloquear trabajador en las operaciones que comparten su historial. |
 | Presentación | Construir las cinco vistas, modales, API y contrato OpenAPI. Aplicar permisos existentes y exponer solo agregados a Finanzas. |
 
-- [x] Implementar extensiones, validaciones y endpoints. [H2](../../src/main/resources/schema-h2.sql) · [MySQL](../../src/main/resources/schema-mysql.sql) · [OpenAPI](../../src/main/resources/static/openapi.yaml)
-- [x] Rediseñar la pantalla y conectar sus vistas. [Interfaz](../../src/main/resources/static/personal.js) · [Resumen financiero](../../src/main/resources/static/finanzas-obra.js)
+- [x] Implementar extensiones, validaciones y endpoints. [H2](../../base-de-datos/schema-h2.sql) · [MySQL](../../base-de-datos/schema-mysql.sql) · [OpenAPI](../../interfaz/api/openapi.yaml)
+- [x] Rediseñar la pantalla y conectar sus vistas. [Interfaz](../../interfaz/scripts/personal.js) · [Resumen financiero](../../interfaz/scripts/finanzas-obra.js)
 - [x] Verificar API, navegador y persistencia después del reinicio.
 
 ### Verificación
 
-- JUnit Platform ejecutó 8 pruebas con éxito. Las pruebas de Personal cubren las tres modalidades de remuneración, las horas requeridas según asistencia y las reglas de vigencia. [Pruebas de dominio](../../src/test/java/com/constructora/modulos/personal/dominio/TrabajadorTest.java)
+- JUnit Platform ejecutó 8 pruebas con éxito. Las pruebas de Personal cubren las tres modalidades de remuneración, las horas requeridas según asistencia y las reglas de vigencia. [Pruebas de dominio](../../pruebas/junit/com/constructora/modulos/personal/dominio/TrabajadorTest.java)
 - Jest pasó 9 suites y 32 pruebas en H2 y repitió el resultado en MySQL 8.0.46. Se verificaron DNI duplicado, permisos, edición, rechazo de actividad ajena, asignaciones concurrentes, reasignación, cierre, asistencia duplicada y costo agregado. [Pruebas de integración](../../pruebas/jest/personal.test.js)
 - El recorrido en Edge verificó alta, edición, asignación, asistencia, cierre, baja, indicadores e historial. Se comprobó la vista de 390 px con el directorio visible. [Prueba funcional](../../pruebas/e2e/personal.cjs)
 - El reinicio de la base H2 aislada conservó ficha, catálogo, historial, asistencia y costo. La demo en el puerto 18083 mantuvo 4 fichas, 4 asignaciones y 8 obras al aplicar el nuevo esquema.

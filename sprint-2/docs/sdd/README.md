@@ -1,6 +1,6 @@
 # Specification Driven Development de ConstructoraSys
 
-Cada cambio funcional parte de una especificación verificable. El [Documento de Diseño de Software](../../../docs/sdd-constructora-sys.md) describe la arquitectura general. El [Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) aporta los requisitos de origen y la [adenda](../../../docs/sprint-1/valorizacion/adenda-sprint-1.md) vincula la valorización con ese alcance.
+Cada cambio funcional parte de una especificación verificable. El [Documento de Diseño de Software](../../../sprint-1/sdd-constructora-sys.md) describe la arquitectura general. El [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) aporta los requisitos de origen y la [adenda](../../../sprint-1/valorizacion/adenda-sprint-1.md) vincula la valorización con ese alcance.
 
 ## Flujo de trabajo
 
@@ -18,7 +18,7 @@ Cada cambio funcional parte de una especificación verificable. El [Documento de
 | [Cálculo de valorización](./calculo-valorizacion.md) | Adenda de valorización. Relación con RF12 y RF13 por contexto financiero. | Desglose y total del período. |
 | [Guardado y consulta de valorizaciones](./guardado-consulta-valorizaciones.md) | Adenda de valorización y RF01 por la referencia a obra. | Persistencia, consulta por número y caché de lectura. |
 
-Cada retrospectiva describe el comportamiento observado en el código y señala qué criterios cubren las pruebas existentes. Los resultados históricos están en el [plan de validación](../../../docs/sprint-1/valorizacion/plan-validacion.md).
+Cada retrospectiva describe el comportamiento observado en el código y señala qué criterios cubren las pruebas existentes. Los resultados históricos están en el [plan de validación](../../../sprint-1/valorizacion/plan-validacion.md).
 
 ## Especificaciones de nuevas funcionalidades
 

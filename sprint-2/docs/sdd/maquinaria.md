@@ -2,9 +2,9 @@
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/maquinaria/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/maquinaria/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/maquinaria/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/maquinaria/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
+[Presentación](../../modulos/com/constructora/modulos/maquinaria/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/maquinaria/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/maquinaria/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/maquinaria/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
 
-[RF10–RF11](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+[RF10–RF11](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
 
 Proyectos registra, consulta y modifica los equipos por nombre, estado y asignación vigente. Los estados confirmados son Disponible, Asignada, En mantenimiento y Fuera de servicio. El estado Asignada requiere una obra registrada. Los otros estados dejan el equipo sin asignación vigente. La consulta muestra estado y obra, cuando corresponda.
 
@@ -47,8 +47,8 @@ RF10 cubre el catálogo y RF11 la asignación por obra. La utilización y el man
 | Infraestructura | Agregar tablas de extensión para fichas y bitácora en H2 y MySQL. Bloquear la fila del equipo durante cada transición. |
 | Presentación | Implementar inventario, formularios, historial y permisos y actualizar OpenAPI. |
 
-- [x] Implementar y documentar las operaciones y la persistencia. [H2](../../src/main/resources/schema-h2.sql) · [MySQL](../../src/main/resources/schema-mysql.sql) · [OpenAPI](../../src/main/resources/static/openapi.yaml)
-- [x] Construir y conectar las cinco vistas de Maquinaria. [HTML](../../src/main/resources/static/index.html) · [CSS](../../src/main/resources/static/estilos.css) · [JavaScript](../../src/main/resources/static/maquinaria.js)
+- [x] Implementar y documentar las operaciones y la persistencia. [H2](../../base-de-datos/schema-h2.sql) · [MySQL](../../base-de-datos/schema-mysql.sql) · [OpenAPI](../../interfaz/api/openapi.yaml)
+- [x] Construir y conectar las cinco vistas de Maquinaria. [HTML](../../interfaz/paginas/index.html) · [CSS](../../interfaz/estilos/estilos.css) · [JavaScript](../../interfaz/scripts/maquinaria.js)
 - [x] Verificar operaciones, permisos, concurrencia y conservación de datos.
 
 La ficha ampliada se guarda en `ficha_equipo` y la bitácora en `bitacora_equipo`. La ampliación de esquemas conserva las filas previas de `equipos`. Una apertura heredada representa la asignación o el mantenimiento que estaba vigente, con fecha y responsable desconocidos. Los costos se registran en soles por utilización y el máximo acumulado por equipo y jornada es 24 horas. Los indicadores cuentan equipos vigentes. El filtro «Desactivado» permite recuperar las bajas.

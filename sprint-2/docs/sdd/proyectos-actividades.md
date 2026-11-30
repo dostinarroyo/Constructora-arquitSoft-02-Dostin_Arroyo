@@ -2,7 +2,7 @@
 
 **Estado** Especificación retrospectiva de la entrega inicial, verificada con H2 y MySQL. La ampliación vigente se describe al final.
 
-[Presentación](../../src/main/java/com/constructora/modulos/proyectos/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/proyectos/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/proyectos/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/proyectos/infraestructura/) · [Pruebas](../../pruebas/jest/proyectos-actividades.test.js)
+[Presentación](../../modulos/com/constructora/modulos/proyectos/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/proyectos/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/proyectos/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/proyectos/infraestructura/) · [Pruebas](../../pruebas/jest/proyectos-actividades.test.js)
 
 ## Especificación
 
@@ -10,9 +10,9 @@ El responsable de Proyectos registra obras, consulta su detalle y modifica nombr
 
 El estado inicial es Planificado. El responsable puede indicar En ejecución o Finalizado. El avance de cada actividad se registra como un entero entre 0 y 100. Para esta implementación cada actividad tiene el mismo peso. La obra muestra el promedio redondeado al entero más cercano y 0 % mientras carezca de actividades.
 
-[RF01–RF04 del Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Catálogo existente](./catalogo-obras.md)
+[RF01–RF04 del Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Catálogo existente](./catalogo-obras.md)
 
-[Código de Actividades](../../src/main/java/com/constructora/modulos/actividades/) · [Interfaz de seguimiento](../../src/main/resources/static/proyectos.js)
+[Código de Actividades](../../modulos/com/constructora/modulos/actividades/) · [Interfaz de seguimiento](../../interfaz/scripts/proyectos.js)
 
 ## Criterios de aceptación
 
@@ -50,7 +50,7 @@ En Edge con H2 se verificó el contador de obras y el avance del 46 % para Los C
 
 ## Ampliación de Gestión de actividades
 
-RF03 y RF04, HU05 y HU06. Se mantiene la relación con RF02, RF05, RF09, RF11 y RF14. Proyectos gestiona. Gerencia consulta y resuelve solicitudes de archivo. Revisión consulta. Personal mantiene la lectura del catálogo básico de actividades. Finanzas recibe metrados para preparar una valorización. [Requisitos](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../docs/sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../docs/sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+RF03 y RF04, HU05 y HU06. Se mantiene la relación con RF02, RF05, RF09, RF11 y RF14. Proyectos gestiona. Gerencia consulta y resuelve solicitudes de archivo. Revisión consulta. Personal mantiene la lectura del catálogo básico de actividades. Finanzas recibe metrados para preparar una valorización. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | ID | Criterio verificable |
 |---|---|
@@ -77,7 +77,7 @@ Personal conserva la relación directa con la actividad. Los movimientos de mate
 
 ### Código y verificación
 
-- [Interfaz](../../src/main/resources/static/actividades.js) · [REST](../../src/main/java/com/constructora/modulos/actividades/presentacion/ActividadController.java) · [OpenAPI](../../src/main/resources/static/openapi.yaml) · [Aplicación](../../src/main/java/com/constructora/modulos/actividades/aplicacion/GestionarActividades.java) · [Dominio](../../src/main/java/com/constructora/modulos/actividades/dominio/Actividad.java) · [JDBC](../../src/main/java/com/constructora/modulos/actividades/infraestructura/RepositorioActividadesJdbc.java)
-- [H2](../../src/main/resources/schema-h2.sql) y [MySQL](../../src/main/resources/schema-mysql.sql) agregan `ficha_actividad`, `evento_actividad`, `archivo_actividad` y la vista `actividades_vigentes`. La vista de seguimiento de obra usa las actividades vigentes.
+- [Interfaz](../../interfaz/scripts/actividades.js) · [REST](../../modulos/com/constructora/modulos/actividades/presentacion/ActividadController.java) · [OpenAPI](../../interfaz/api/openapi.yaml) · [Aplicación](../../modulos/com/constructora/modulos/actividades/aplicacion/GestionarActividades.java) · [Dominio](../../modulos/com/constructora/modulos/actividades/dominio/Actividad.java) · [JDBC](../../modulos/com/constructora/modulos/actividades/infraestructura/RepositorioActividadesJdbc.java)
+- [H2](../../base-de-datos/schema-h2.sql) y [MySQL](../../base-de-datos/schema-mysql.sql) agregan `ficha_actividad`, `evento_actividad`, `archivo_actividad` y la vista `actividades_vigentes`. La vista de seguimiento de obra usa las actividades vigentes.
 - `mvn package` pasó 6 pruebas JUnit. Jest pasó 30 pruebas en H2 y 30 en MySQL 8.0.46, sobre instancias separadas. [Prueba REST](../../pruebas/jest/gestion-actividades.test.js)
 - Edge con H2 verificó selección de dos obras, alta, edición, foto, avance, Gantt semanal y mensual, historial, filtros, ancho de 390 px, permiso de lectura y carga de metrados en Finanzas. El recorrido de Proyectos también pasó. [E2E Actividades](../../pruebas/e2e/actividades.cjs) · [E2E Proyectos](../../pruebas/e2e/proyectos.cjs)

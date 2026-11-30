@@ -45,7 +45,7 @@ Todos los roles comienzan en la portada institucional y pueden volver desde el l
 
 ## Código y verificación
 
-Los destinos están en [index.html](../../src/main/resources/static/index.html). La navegación por fragmentos está en [valorizacion.js](../../src/main/resources/static/valorizacion.js). La rejilla adaptable, el foco visible y la opción activa se estilizan en [estilos.css](../../src/main/resources/static/estilos.css).
+Los destinos están en [index.html](../../interfaz/paginas/index.html). La navegación por fragmentos está en [valorizacion.js](../../interfaz/scripts/valorizacion.js). La rejilla adaptable, el foco visible y la opción activa se estilizan en [estilos.css](../../interfaz/estilos/estilos.css).
 
 La verificación previa a la integración de sesión confirmó las ocho entradas y el CSS adaptable. La visibilidad por rol se aplica al consultar la sesión. Las operaciones protegidas verifican la autorización en el servidor.
 
@@ -53,7 +53,7 @@ En Windows, Maven empaquetó el JAR y pasaron las cuatro pruebas JUnit. Con Edge
 
 Tras el rediseño, Maven volvió a empaquetar el JAR con cuatro pruebas JUnit aprobadas. En Edge se repitió el recorrido con Proyectos y Finanzas. Se comprobó la cabecera del módulo activo y se revisaron capturas de Proyectos con tarjetas en dos columnas a 1440 px y apiladas a 390 px, sin desplazamiento horizontal.
 
-Maven empaquetó la [imagen de cabecera](../../src/main/resources/static/obra-cabecera.jpg) como recurso estático. En Edge se comprobó su carga y se revisó la legibilidad del título sobre la imagen a 1440 y 390 px, los iconos del menú y el avance de 46 % de la obra de demostración Los Cedros.
+Maven empaquetó la [imagen de cabecera](../../interfaz/imagenes/obra-cabecera.jpg) como recurso estático. En Edge se comprobó su carga y se revisó la legibilidad del título sobre la imagen a 1440 y 390 px, los iconos del menú y el avance de 46 % de la obra de demostración Los Cedros.
 
 La panorámica de Ayacucho es de [Eduardo Zambrano, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Aerial_view_from_Ayacucho_(37038105980).jpg), bajo [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Se convirtió a WebP y se muestra con recorte adaptable y tratamiento de color CSS. Las imágenes de obra, recursos y valorización fueron generadas para el proyecto.
 

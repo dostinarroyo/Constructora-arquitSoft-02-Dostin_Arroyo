@@ -68,6 +68,6 @@ pruebas es H2 y MySQL cuenta con un perfil de configuración.
    contrato con Swagger UI y verificarlo contra los endpoints implementados.
 
 - [Adenda y alcance](./adenda-sprint-1.md)
-- [Documento de Diseño de Software de ConstructoraSys](../../sdd-constructora-sys.md)
+- [Documento de Diseño de Software de ConstructoraSys](../sdd-constructora-sys.md)
 - [Diseño y vistas C4](./diseno-c4-valorizacion.md)
 - [Plan de validación](./plan-validacion.md)

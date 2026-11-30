@@ -30,7 +30,7 @@ roles.
 | RF15 | Información general | El sistema deberá mostrar un panel principal con información resumida de la empresa y sus proyectos, según los datos disponibles. | Gerente general | HU02 |
 | RF16 | Usuarios y roles | El sistema deberá permitir administrar usuarios y asignarles roles de acceso. | Administrador del sistema | HU01 |
 
-El Sprint 2 amplía esta línea base con RF17 para solicitar, autorizar y auditar el archivado lógico de obras. [Reglas y permisos de RF17](../../../../sprint-2/docs/sdd/gestion-profesional-proyectos.md#rf17-archivado-con-autorización)
+El Sprint 2 amplía esta línea base con RF17 para solicitar, autorizar y auditar el archivado lógico de obras. [Reglas y permisos de RF17](../../../sprint-2/docs/sdd/gestion-profesional-proyectos.md#rf17-archivado-con-autorización)
 
 ## Criterios generales de aplicación
 

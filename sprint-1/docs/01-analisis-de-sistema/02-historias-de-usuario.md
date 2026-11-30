@@ -32,7 +32,7 @@ Describir las principales necesidades de los usuarios del sistema para la gesti�
 | **HU17** | Como responsable de Proyectos, quiero solicitar el archivado de una obra y consultar mi solicitud para que la decisi처n quede registrada. |
 | **HU18** | Como gerente general, quiero revisar las dependencias y resolver las solicitudes de archivo para retirar obras de la operaci처n conservando su historial. |
 
-[RF17 y criterios de aceptaci처n](../../../../sprint-2/docs/sdd/gestion-profesional-proyectos.md#rf17-archivado-con-autorizaci처n)
+[RF17 y criterios de aceptaci처n](../../../sprint-2/docs/sdd/gestion-profesional-proyectos.md#rf17-archivado-con-autorizaci처n)
 
 ## Observaci처n
 

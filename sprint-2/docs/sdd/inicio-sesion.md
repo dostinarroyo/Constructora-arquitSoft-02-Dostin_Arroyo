@@ -2,7 +2,7 @@
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/usuariosyroles/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/usuariosyroles/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/usuariosyroles/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/usuariosyroles/infraestructura/) · [Pruebas](../../pruebas/jest/inicio-sesion.test.js)
+[Presentación](../../modulos/com/constructora/modulos/usuariosyroles/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/usuariosyroles/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/usuariosyroles/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/usuariosyroles/infraestructura/) · [Pruebas](../../pruebas/jest/inicio-sesion.test.js)
 
 ## Especificación
 
@@ -10,7 +10,7 @@ Un usuario activo accede con su cuenta individual. El servidor verifica la contr
 
 Al integrar valorización con las sesiones, solo el rol Finanzas podrá calcular, guardar y consultar. Una cuenta de administración no recibe esos permisos por administrar usuarios.
 
-[RF16 y política de acceso](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Permisos de valorización](./permisos-valorizacion.md)
+[RF16 y política de acceso](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Permisos de valorización](./permisos-valorizacion.md)
 
 ## Criterios de aceptación
 

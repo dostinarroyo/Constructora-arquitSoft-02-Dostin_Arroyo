@@ -6,9 +6,9 @@ El resumen financiero expone `contractual` y `presupuesto` como campos separados
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/finanzas/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/finanzas/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/finanzas/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
+[Presentación](../../modulos/com/constructora/modulos/finanzas/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/finanzas/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/finanzas/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/finanzas/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
 
-[RF12–RF13](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+[RF12–RF13](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
 
 Finanzas registra el presupuesto y crea una versión inmutable por cada cambio. Cada versión conserva su número consecutivo por obra, importe, fecha, autor y motivo. Una obra tiene como máximo una versión vigente. Finanzas también registra y consulta gastos asociados a una obra. Las valorizaciones mantienen su flujo propio.
 
@@ -58,8 +58,8 @@ Finanzas registra versiones contractuales identificadas por motivo, gastos, borr
 | Infraestructura | Extender H2 y MySQL con tablas aditivas, integridad de claves y bloqueo por obra. |
 | Presentación | Construir la interfaz y publicar API, roles, auditoría y exportaciones. |
 
-- [x] Implementar presupuesto detallado, valorización contractual, revisión y pagos. [Caso de uso](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/caso/GestionarExpedientes.java) · [OpenAPI](../../src/main/resources/static/openapi.yaml)
-- [x] Integrar costos y rediseñar las cinco vistas. [Interfaz](../../src/main/resources/static/finanzas-obra.js) · [H2](../../src/main/resources/schema-h2.sql) · [MySQL](../../src/main/resources/schema-mysql.sql)
+- [x] Implementar presupuesto detallado, valorización contractual, revisión y pagos. [Caso de uso](../../modulos/com/constructora/modulos/finanzas/aplicacion/caso/GestionarExpedientes.java) · [OpenAPI](../../interfaz/api/openapi.yaml)
+- [x] Integrar costos y rediseñar las cinco vistas. [Interfaz](../../interfaz/scripts/finanzas-obra.js) · [H2](../../base-de-datos/schema-h2.sql) · [MySQL](../../base-de-datos/schema-mysql.sql)
 - [x] Verificar API, permisos, exportación y persistencia.
 
 El flujo usa el importe contractual bruto como neto para las obras sin ajustes configurados. Impuestos, retenciones y amortizaciones requieren condiciones contractuales explícitas antes de automatizar su cálculo.

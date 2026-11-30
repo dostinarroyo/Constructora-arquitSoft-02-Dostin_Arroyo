@@ -13,7 +13,7 @@ La versión integrada reúne los ocho módulos y el acceso mediante cuentas. La 
 | Reportes e información general | RF14–RF15 | Panel de Gerencia y cinco reportes con descarga CSV y alcance por rol. [Especificación](./reportes-panel.md) |
 | Usuarios y roles | RF16 | Inicio y cierre de sesión, listado, alta, cambio de rol y desactivación. [Especificación](./administracion-usuarios.md) |
 
-[Requisitos del Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Diseño general](../../../docs/sdd-constructora-sys.md) · [Código](../../src/main/java/com/constructora/modulos/)
+[Requisitos del Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Diseño general](../../../sprint-1/sdd-constructora-sys.md) · [Código](../../modulos/com/constructora/modulos/)
 
 ## Recorrido por roles
 
@@ -32,4 +32,4 @@ El JAR compiló con Maven y pasaron cuatro pruebas JUnit. Las 25 pruebas Jest pa
 
 En Edge se comprobó el acceso con Proyectos y Finanzas, las ocho entradas del menú, la rejilla en una pantalla de 390 px, el alta de una obra y el cálculo de S/ 570. Las corridas cortas de k6 con H2 verificaron el cálculo y 160 consultas protegidas sin errores HTTP. Esas corridas comprueban la compatibilidad de los scripts con la sesión.
 
-[Suite de integración](../../pruebas/jest/) · [Prueba Java](../../src/test/java/com/constructora/modulos/finanzas/dominio/ValorizacionTest.java) · [Flujo de CI](../../../.github/workflows/sprint-2.yml)
+[Suite de integración](../../pruebas/jest/) · [Prueba Java](../../pruebas/junit/com/constructora/modulos/finanzas/dominio/ValorizacionTest.java) · [Flujo de CI](../../../.github/workflows/sprint-2.yml)

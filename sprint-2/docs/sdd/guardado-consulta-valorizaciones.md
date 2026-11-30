@@ -6,7 +6,7 @@
 
 El guardado recalcula la valorización, comprueba que la obra esté registrada y persiste una copia del desglose con un número nuevo. La API devuelve ese número y la ruta de consulta. La consulta recupera el registro por número. La caché local opcional conserva hasta 256 registros consultados con éxito.
 
-El flujo corresponde a la [adenda de valorización](../../../docs/sprint-1/valorizacion/adenda-sprint-1.md) y usa el catálogo basado en [RF01](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). El guardado y la consulta requieren la [credencial de Finanzas](./permisos-valorizacion.md). La política de correcciones sigue pendiente de definición.
+El flujo corresponde a la [adenda de valorización](../../../sprint-1/valorizacion/adenda-sprint-1.md) y usa el catálogo basado en [RF01](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). El guardado y la consulta requieren la [credencial de Finanzas](./permisos-valorizacion.md). La política de correcciones sigue pendiente de definición.
 
 ## Criterios de aceptación
 
@@ -23,7 +23,7 @@ El flujo corresponde a la [adenda de valorización](../../../docs/sprint-1/valor
 
 | Capa | Tarea realizada | Código |
 |---|---|---|
-| Presentación | Exponer guardado y consulta en la API y en el formulario web. | [ValorizacionController](../../src/main/java/com/constructora/modulos/finanzas/presentacion/ValorizacionController.java) · [Interfaz](../../src/main/resources/static/valorizacion.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml) |
-| Aplicación | Recalcular, comprobar la obra y consultar el registro mediante el puerto. | [GestionarValorizaciones](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/caso/GestionarValorizaciones.java) · [RepositorioValorizaciones](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/puerto/salida/RepositorioValorizaciones.java) |
-| Dominio | Aplicar las invariantes y la regla al recalcular antes del guardado. | [Valorizacion](../../src/main/java/com/constructora/modulos/finanzas/dominio/Valorizacion.java) · [PartidaEjecutada](../../src/main/java/com/constructora/modulos/finanzas/dominio/PartidaEjecutada.java) |
-| Infraestructura | Persistir el desglose por número y decorar las lecturas con caché opcional. | [JDBC](../../src/main/java/com/constructora/modulos/finanzas/infraestructura/persistencia/RepositorioValorizacionesJdbc.java) · [Caché](../../src/main/java/com/constructora/modulos/finanzas/infraestructura/persistencia/RepositorioValorizacionesConCache.java) · [H2](../../src/main/resources/schema-h2.sql) · [MySQL](../../src/main/resources/schema-mysql.sql) |
+| Presentación | Exponer guardado y consulta en la API y en el formulario web. | [ValorizacionController](../../modulos/com/constructora/modulos/finanzas/presentacion/ValorizacionController.java) · [Interfaz](../../interfaz/scripts/valorizacion.js) · [OpenAPI](../../interfaz/api/openapi.yaml) |
+| Aplicación | Recalcular, comprobar la obra y consultar el registro mediante el puerto. | [GestionarValorizaciones](../../modulos/com/constructora/modulos/finanzas/aplicacion/caso/GestionarValorizaciones.java) · [RepositorioValorizaciones](../../modulos/com/constructora/modulos/finanzas/aplicacion/puerto/salida/RepositorioValorizaciones.java) |
+| Dominio | Aplicar las invariantes y la regla al recalcular antes del guardado. | [Valorizacion](../../modulos/com/constructora/modulos/finanzas/dominio/Valorizacion.java) · [PartidaEjecutada](../../modulos/com/constructora/modulos/finanzas/dominio/PartidaEjecutada.java) |
+| Infraestructura | Persistir el desglose por número y decorar las lecturas con caché opcional. | [JDBC](../../modulos/com/constructora/modulos/finanzas/infraestructura/persistencia/RepositorioValorizacionesJdbc.java) · [Caché](../../modulos/com/constructora/modulos/finanzas/infraestructura/persistencia/RepositorioValorizacionesConCache.java) · [H2](../../base-de-datos/schema-h2.sql) · [MySQL](../../base-de-datos/schema-mysql.sql) |

@@ -2,7 +2,7 @@
 
 ## Objetivo y actores
 
-Proyectos consulta y actualiza obras sin perder su relación con Actividades, Almacén, Personal, Maquinaria, Finanzas ni Reportes. La línea base corresponde a RF01–RF04, RF14 y HU03–HU06, HU16 del [Sprint 1](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La [especificación actual](./proyectos-actividades.md) define el cálculo y los roles. Proyectos registra y edita. Gerencia y Revisión consultan.
+Proyectos consulta y actualiza obras sin perder su relación con Actividades, Almacén, Personal, Maquinaria, Finanzas ni Reportes. La línea base corresponde a RF01–RF04, RF14 y HU03–HU06, HU16 del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La [especificación actual](./proyectos-actividades.md) define el cálculo y los roles. Proyectos registra y edita. Gerencia y Revisión consultan.
 
 ## Primera etapa
 
@@ -63,7 +63,7 @@ Los casos de prueba de archivado deben cubrir la ausencia de eliminación direct
 
 ### Ampliación del catálogo y ficha
 
-Origen: RF01–RF04, RF05, RF09, RF11, RF17 y HU03–HU07, HU11, HU13 y HU17. Proyectos registra, edita y solicita archivado. Gerencia consulta y resuelve. Revisión consulta y puede abrir Finanzas según la matriz vigente. [Requisitos](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../docs/sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../docs/sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+Origen: RF01–RF04, RF05, RF09, RF11, RF17 y HU03–HU07, HU11, HU13 y HU17. Proyectos registra, edita y solicita archivado. Gerencia consulta y resuelve. Revisión consulta y puede abrir Finanzas según la matriz vigente. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | Criterio | Caso de verificación |
 |---|---|
@@ -83,9 +83,9 @@ Plan y tareas por capa:
 
 ## Código y evidencia
 
-- [Presentación web](../../src/main/resources/static/proyectos.js), [API REST](../../src/main/java/com/constructora/modulos/proyectos/presentacion/ProyectoController.java) y [OpenAPI](../../src/main/resources/static/openapi.yaml).
-- [Caso de uso](../../src/main/java/com/constructora/modulos/proyectos/aplicacion/caso/GestionarProyectos.java), [ficha de dominio](../../src/main/java/com/constructora/modulos/proyectos/dominio/Proyecto.java) y [adaptador JDBC](../../src/main/java/com/constructora/modulos/proyectos/infraestructura/persistencia/RepositorioProyectosJdbc.java).
-- El arranque agrega `ficha_proyecto` y `auditoria_proyecto` mediante los scripts idempotentes de [H2](../../src/main/resources/schema-h2.sql) y [MySQL](../../src/main/resources/schema-mysql.sql). Se abrió la base local existente con sus obras anteriores.
+- [Presentación web](../../interfaz/scripts/proyectos.js), [API REST](../../modulos/com/constructora/modulos/proyectos/presentacion/ProyectoController.java) y [OpenAPI](../../interfaz/api/openapi.yaml).
+- [Caso de uso](../../modulos/com/constructora/modulos/proyectos/aplicacion/caso/GestionarProyectos.java), [ficha de dominio](../../modulos/com/constructora/modulos/proyectos/dominio/Proyecto.java) y [adaptador JDBC](../../modulos/com/constructora/modulos/proyectos/infraestructura/persistencia/RepositorioProyectosJdbc.java).
+- El arranque agrega `ficha_proyecto` y `auditoria_proyecto` mediante los scripts idempotentes de [H2](../../base-de-datos/schema-h2.sql) y [MySQL](../../base-de-datos/schema-mysql.sql). Se abrió la base local existente con sus obras anteriores.
 - Maven pasó seis pruebas JUnit con Mockito en Windows. Jest pasó 26 pruebas con H2 y 26 con MySQL 8.0, incluida la lectura de una ficha tras editar con un cliente anterior. Se verificó directamente un evento de edición en la auditoría de MySQL.
 - Playwright en Edge verificó alta con fotografía WebP, rechazo de fechas invertidas, contador, búsqueda, filtro, edición, detalle, salto a Actividades y gráfico con dos actividades. El recorrido comprobó un ancho móvil de 390 px. [Prueba E2E](../../pruebas/e2e/proyectos.cjs).
 - Tras el ajuste visual se revisó la captura de escritorio y se comprobó a 390 px que la tabla no desborda la página, que las filas sin foto muestran un icono y que el alta se abre con Proyectos y permanece oculta en Revisión.

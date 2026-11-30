@@ -1,4 +1,4 @@
-const { mostrarImporte } = require('../../src/main/resources/static/importes');
+const { mostrarImporte } = require('../../interfaz/scripts/importes');
 
 test.each([
   ['570', 'S/ 570.00'],

@@ -15,11 +15,11 @@ ConstructoraSys reúne la gestión de obras, recursos y finanzas de una empresa 
 | Reportes | Consultar y generar reportes con permisos por rol. | RF14–RF15 | Panel de gerencia y cinco reportes con exportación CSV. |
 | Usuarios y roles | Administrar usuarios y sus roles de acceso. | RF16 | Inicio y cierre de sesión, registro y desactivación de cuentas y cambio de rol. |
 
-Los actores principales son la gerencia, los responsables de proyectos, almacén, personal y finanzas, y el administrador del sistema. La documentación del Sprint 1 describe sus responsabilidades, las historias de usuario y la matriz de acceso a reportes. [Actores](./sprint-1/docs/01-analisis-de-sistema/01-actores.md) · [Requisitos y matriz de permisos](./sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+Los actores principales son la gerencia, los responsables de proyectos, almacén, personal y finanzas, y el administrador del sistema. La documentación del Sprint 1 describe sus responsabilidades, las historias de usuario y la matriz de acceso a reportes. [Actores](./docs/01-analisis-de-sistema/01-actores.md) · [Requisitos y matriz de permisos](./docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
 
 ## Arquitectura y dependencias
 
-El sistema adopta un monolito modular para desplegar la aplicación como una unidad y mantener límites por responsabilidad de negocio. La organización interna sigue Clean Architecture. Presentación recibe solicitudes HTTP y entrega resultados. Aplicación coordina los casos de uso y declara puertos. Dominio aplica las reglas e invariantes. Infraestructura implementa los adaptadores de persistencia y los mecanismos técnicos. Las dependencias de código apuntan hacia los casos de uso y el dominio. Los módulos colaboran mediante identificadores y contratos explícitos. [Decisiones arquitectónicas](./sprint-1/docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md) · [Componentes](./sprint-1/docs/02-arquitectura-software/componentes-arquitectonicos.md) · [Modelo C4](./sprint-1/docs/04-modelo-c4/README.md)
+El sistema adopta un monolito modular para desplegar la aplicación como una unidad y mantener límites por responsabilidad de negocio. La organización interna sigue Clean Architecture. Presentación recibe solicitudes HTTP y entrega resultados. Aplicación coordina los casos de uso y declara puertos. Dominio aplica las reglas e invariantes. Infraestructura implementa los adaptadores de persistencia y los mecanismos técnicos. Las dependencias de código apuntan hacia los casos de uso y el dominio. Los módulos colaboran mediante identificadores y contratos explícitos. [Decisiones arquitectónicas](./docs/01-analisis-de-sistema/07-decisiones-arquitectonicas.md) · [Componentes](./docs/02-arquitectura-software/componentes-arquitectonicos.md) · [Modelo C4](./docs/04-modelo-c4/README.md)
 
 Proyectos proporciona la identidad de la obra. Actividades registra su avance en el diseño general. Almacén, Personal y Maquinaria gestionan sus recursos y asignaciones. Finanzas relaciona la información económica con la obra. Reportes consulta información de los módulos bajo la matriz de permisos. El panel general presenta información resumida.
 
@@ -27,11 +27,11 @@ Proyectos proporciona la identidad de la obra. Actividades registra su avance en
 
 ### Seguimiento de obra y control de recursos
 
-El responsable de proyectos registra la obra y sus actividades. Cada actualización de avance queda asociada a la actividad y, por medio de ella, a la obra. Las asignaciones de trabajadores y maquinaria se vinculan a la obra según la operación. En una salida de almacén, el caso de uso valida el material, la cantidad, la obra y el stock. La persistencia del movimiento y la actualización de existencias forman una transacción. [Diseño interno](./sprint-1/docs/03-diseno-de-software/README.md) · [Componentes](./sprint-1/docs/02-arquitectura-software/componentes-arquitectonicos.md)
+El responsable de proyectos registra la obra y sus actividades. Cada actualización de avance queda asociada a la actividad y, por medio de ella, a la obra. Las asignaciones de trabajadores y maquinaria se vinculan a la obra según la operación. En una salida de almacén, el caso de uso valida el material, la cantidad, la obra y el stock. La persistencia del movimiento y la actualización de existencias forman una transacción. [Diseño interno](./docs/03-diseno-de-software/README.md) · [Componentes](./docs/02-arquitectura-software/componentes-arquitectonicos.md)
 
 ### Presupuestos y reportes
 
-Finanzas conserva el historial de presupuestos por obra. Cada cambio crea una versión inmutable con número consecutivo, importe, fecha, usuario y motivo. Cada obra tiene como máximo una versión vigente. Los gastos también se asocian a la obra. El servidor aplica la matriz de acceso al consultar o generar reportes. [Requisitos y matriz de permisos](./sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
+Finanzas conserva el historial de presupuestos por obra. Cada cambio crea una versión inmutable con número consecutivo, importe, fecha, usuario y motivo. Cada obra tiene como máximo una versión vigente. Los gastos también se asocian a la obra. El servidor aplica la matriz de acceso al consultar o generar reportes. [Requisitos y matriz de permisos](./docs/01-analisis-de-sistema/03-requisitos-funcionales.md)
 
 ### Valorización de obra
 
@@ -40,7 +40,7 @@ Finanzas conserva el historial de presupuestos por obra. Cada cambio crea una ve
 3. Al guardar, el caso de uso comprueba que la obra exista, aplica la regla y persiste el detalle con un número de valorización.
 4. La consulta por número recupera la obra asociada por su identificador, el período y el desglose guardados. La caché local conserva hasta 256 consultas exitosas por proceso.
 
-La aplicación usa Spring Boot, Spring Security, adaptadores JDBC y H2 en local. También incluye un perfil MySQL. El registro de valorización guarda su detalle con un identificador. Solo el rol Finanzas puede calcular, guardar y consultar. El origen de las partidas y la política de correcciones quedan para próximas iteraciones. [Permisos de valorización](../sprint-2/docs/sdd/permisos-valorizacion.md) · [Vistas C4 de la primera versión](./sprint-1/valorizacion/diseno-c4-valorizacion.md) · [Contrato OpenAPI](../sprint-2/src/main/resources/static/openapi.yaml)
+La aplicación usa Spring Boot, Spring Security, adaptadores JDBC y H2 en local. También incluye un perfil MySQL. El registro de valorización guarda su detalle con un identificador. Solo el rol Finanzas puede calcular, guardar y consultar. El origen de las partidas y la política de correcciones quedan para próximas iteraciones. [Permisos de valorización](../sprint-2/docs/sdd/permisos-valorizacion.md) · [Vistas C4 de la primera versión](./valorizacion/diseno-c4-valorizacion.md) · [Contrato OpenAPI](../sprint-2/interfaz/api/openapi.yaml)
 
 | Operación del prototipo | API |
 |---|---|
@@ -53,4 +53,4 @@ La aplicación usa Spring Boot, Spring Security, adaptadores JDBC y H2 en local.
 
 La ficha de Proyectos se guarda mediante el adaptador JDBC en tablas anexas enlazadas al identificador de obra. El detalle conserva el avance derivado de las actividades. RF17 registra solicitudes y decisiones de Gerencia en una tabla propia. Una aprobación retira la obra del catálogo operativo. Las mutaciones vinculadas comprueban su vigencia bajo el mismo bloqueo de proyecto que la resolución. [Diseño y alcance de Proyectos](../sprint-2/docs/sdd/gestion-profesional-proyectos.md)
 
-La validación integrada cubre los ocho módulos en H2 y MySQL y comprueba flujos válidos, restricciones de rol, concurrencia y conservación de datos. Los resultados de carga del flujo anterior se conservan como evidencia histórica. El rendimiento del sistema completo en un entorno de entrega y la ejecución remota de GitHub Actions quedan pendientes. [Validación integrada](../sprint-2/docs/sdd/alcance-proyecto.md#verificación) · [Plan y resultados históricos](./sprint-1/valorizacion/plan-validacion.md)
+La validación integrada cubre los ocho módulos en H2 y MySQL y comprueba flujos válidos, restricciones de rol, concurrencia y conservación de datos. Los resultados de carga del flujo anterior se conservan como evidencia histórica. El rendimiento del sistema completo en un entorno de entrega y la ejecución remota de GitHub Actions quedan pendientes. [Validación integrada](../sprint-2/docs/sdd/alcance-proyecto.md#verificación) · [Plan y resultados históricos](./valorizacion/plan-validacion.md)

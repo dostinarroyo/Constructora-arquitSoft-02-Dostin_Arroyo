@@ -2,7 +2,7 @@
 
 **Estado** Especificación retrospectiva de la versión inicial. La ampliación vigente se documenta abajo.
 
-[Presentación](../../src/main/java/com/constructora/modulos/materialesyalmacen/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/materialesyalmacen/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/materialesyalmacen/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/materialesyalmacen/infraestructura/) · [Pruebas](../../pruebas/jest/almacen.test.js)
+[Presentación](../../modulos/com/constructora/modulos/materialesyalmacen/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/materialesyalmacen/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/materialesyalmacen/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/materialesyalmacen/infraestructura/) · [Pruebas](../../pruebas/jest/almacen.test.js)
 
 ## Especificación
 
@@ -10,7 +10,7 @@ Almacén registra materiales con nombre y unidad de medida. Cada entrada aumenta
 
 El stock inicial es cero y las cantidades usan hasta tres decimales. Una salida superior a la existencia se rechaza incluso cuando llegan dos solicitudes concurrentes. El stock y el movimiento se guardan en una sola transacción.
 
-[RF05–RF07](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Proyectos](./proyectos-actividades.md)
+[RF05–RF07](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Proyectos](./proyectos-actividades.md)
 
 ## Criterios de aceptación
 
@@ -41,7 +41,7 @@ En Edge con H2 local, Revisión consultó cemento con 300 bolsas de salidas y 20
 
 ## Ampliación de inventario y Kardex
 
-Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén mantiene la operación; Proyectos consulta inventario; Revisión consulta Kardex y entregas. Finanzas puede consultar entregas y costos registrados por obra. [Requisitos](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../docs/sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../docs/sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén mantiene la operación; Proyectos consulta inventario; Revisión consulta Kardex y entregas. Finanzas puede consultar entregas y costos registrados por obra. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | Criterio | Verificación |
 |---|---|
@@ -64,7 +64,7 @@ Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén mantiene 
 
 - `mvn package` pasó 6 pruebas JUnit. Jest pasó 31 pruebas con H2 y 31 con MySQL 8.0.46, en bases aisladas. Las pruebas REST incluyen variantes, unidades discretas y decimales, saldos, concurrencia, devoluciones, Kardex, archivo, actividad y consulta financiera. [Pruebas REST](../../pruebas/jest/almacen.test.js)
 - Playwright en Edge verificó alta, entrada, entrega por actividad, los tres estados de stock, Kardex, descarga de CSV, neto por obra, el ancho móvil de 390 px y acceso de Revisión. [Recorrido de navegador](../../pruebas/e2e/almacen.cjs)
-- Los esquemas de [H2](../../src/main/resources/schema-h2.sql) y [MySQL](../../src/main/resources/schema-mysql.sql) incorporan `ficha_material`, `detalle_movimiento_almacen`, `archivo_material` y `control_catalogo_material`. [Interfaz](../../src/main/resources/static/almacen.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml)
+- Los esquemas de [H2](../../base-de-datos/schema-h2.sql) y [MySQL](../../base-de-datos/schema-mysql.sql) incorporan `ficha_material`, `detalle_movimiento_almacen`, `archivo_material` y `control_catalogo_material`. [Interfaz](../../interfaz/scripts/almacen.js) · [OpenAPI](../../interfaz/api/openapi.yaml)
 - Cuando la salida no especifica un costo, puede heredar el último costo de compra registrado como referencia. Una entrega neta representa salidas menos devoluciones. La confirmación de consumo efectivo queda fuera del flujo de almacén.
 
 ## Rediseño del panel y consulta por período
@@ -85,8 +85,8 @@ Esta ampliación desarrolla RF05–RF07 y RF14 con los enlaces de origen indicad
 | Infraestructura | Reutilizar el filtro JDBC por obra y el bloqueo transaccional. Los esquemas de H2 y MySQL ya contienen los campos necesarios. |
 | Presentación | Actualizar el panel y sus modales, publicar el endpoint de consumo, mantener los permisos y actualizar OpenAPI. |
 
-- [x] Implementar cabecera, tabla, alertas, modales y confirmación de salida en [HTML](../../src/main/resources/static/index.html), [CSS](../../src/main/resources/static/estilos.css) y [JavaScript](../../src/main/resources/static/almacen.js).
-- [x] Implementar y documentar la consulta de consumo por período en [Aplicación](../../src/main/java/com/constructora/modulos/materialesyalmacen/aplicacion/GestionarAlmacen.java), [REST](../../src/main/java/com/constructora/modulos/materialesyalmacen/presentacion/AlmacenController.java) y [OpenAPI](../../src/main/resources/static/openapi.yaml).
+- [x] Implementar cabecera, tabla, alertas, modales y confirmación de salida en [HTML](../../interfaz/paginas/index.html), [CSS](../../interfaz/estilos/estilos.css) y [JavaScript](../../interfaz/scripts/almacen.js).
+- [x] Implementar y documentar la consulta de consumo por período en [Aplicación](../../modulos/com/constructora/modulos/materialesyalmacen/aplicacion/GestionarAlmacen.java), [REST](../../modulos/com/constructora/modulos/materialesyalmacen/presentacion/AlmacenController.java) y [OpenAPI](../../interfaz/api/openapi.yaml).
 - [x] Verificar API, navegador, permisos y persistencia después de reiniciar.
 
 ### Verificación del rediseño

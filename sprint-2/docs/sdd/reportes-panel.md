@@ -2,9 +2,9 @@
 
 **Estado** Implementado y verificado con H2 y MySQL.
 
-[Presentación](../../src/main/java/com/constructora/modulos/reportes/presentacion/) · [Aplicación](../../src/main/java/com/constructora/modulos/reportes/aplicacion/) · [Dominio](../../src/main/java/com/constructora/modulos/reportes/dominio/) · [Infraestructura](../../src/main/java/com/constructora/modulos/reportes/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
+[Presentación](../../modulos/com/constructora/modulos/reportes/presentacion/) · [Aplicación](../../modulos/com/constructora/modulos/reportes/aplicacion/) · [Dominio](../../modulos/com/constructora/modulos/reportes/dominio/) · [Infraestructura](../../modulos/com/constructora/modulos/reportes/infraestructura/) · [Pruebas](../../pruebas/jest/modulos-integrados.test.js)
 
-[RF14, RF15 y matriz de permisos](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md#permisos-de-consulta-de-reportes-rf14)
+[RF14, RF15 y matriz de permisos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md#permisos-de-consulta-de-reportes-rf14)
 
 Gerencia dispone de un panel con datos gestionados por los módulos. Los reportes de proyectos, materiales, personal, maquinaria y finanzas aplican en el servidor el alcance de la matriz del Sprint 1. El reporte de personal para Gerencia usa datos agregados. La administración de usuarios conserva sus permisos de administración.
 
@@ -69,19 +69,19 @@ La ampliación de RF14 presenta siete categorías. RF15 conserva el panel gerenc
 
 - [x] Dominio y aplicación. Conservar la matriz de RF14 y usar la ficha contractual de la última versión con partidas. Los costos se consultan por fecha operativa, las valorizaciones por solapamiento de período y los pagos recibidos por fecha de cobro. El saldo usa los pagos registrados que corresponden a los expedientes seleccionados.
 - [x] Infraestructura. Corregir el cruce de versiones, los agrupamientos y los totales. El stock mostrado corresponde al inventario general y el consumo a cada material y obra. El reporte no suma cantidades entre materiales.
-- [x] Presentación. Completar los estados de carga, la portada, los documentos y el [contrato OpenAPI](../../src/main/resources/static/openapi.yaml). Excel descarga SpreadsheetML y la impresión abre el PDF en el visor.
+- [x] Presentación. Completar los estados de carga, la portada, los documentos y el [contrato OpenAPI](../../interfaz/api/openapi.yaml). Excel descarga SpreadsheetML y la impresión abre el PDF en el visor.
 - [x] Verificar consultas, filtros, paginación y documentos con H2 y navegador.
 
 ### Trazabilidad y verificación
 
 | Capa | Código |
 |---|---|
-| Dominio | [Tipos, filtros y resultado](../../src/main/java/com/constructora/modulos/reportes/dominio/CentroReportes.java) |
-| Aplicación | [Autorización de categorías y alcances](../../src/main/java/com/constructora/modulos/reportes/aplicacion/ConsultarCentroReportes.java) |
-| Infraestructura | [Proyecciones JDBC](../../src/main/java/com/constructora/modulos/reportes/infraestructura/CentroReportesJdbc.java) |
-| Presentación | [API REST](../../src/main/java/com/constructora/modulos/reportes/presentacion/CentroReportesController.java), [generador de documentos](../../src/main/java/com/constructora/modulos/reportes/presentacion/DocumentoCentroReporte.java) e [interfaz](../../src/main/resources/static/reportes.js) |
+| Dominio | [Tipos, filtros y resultado](../../modulos/com/constructora/modulos/reportes/dominio/CentroReportes.java) |
+| Aplicación | [Autorización de categorías y alcances](../../modulos/com/constructora/modulos/reportes/aplicacion/ConsultarCentroReportes.java) |
+| Infraestructura | [Proyecciones JDBC](../../modulos/com/constructora/modulos/reportes/infraestructura/CentroReportesJdbc.java) |
+| Presentación | [API REST](../../modulos/com/constructora/modulos/reportes/presentacion/CentroReportesController.java), [generador de documentos](../../modulos/com/constructora/modulos/reportes/presentacion/DocumentoCentroReporte.java) e [interfaz](../../interfaz/scripts/reportes.js) |
 
-- `mvn -o -f sprint-2/pom.xml package`, con JDK 22, caché local de Maven y H2 en memoria. 12 pruebas aprobadas. Las [pruebas JDBC del centro](../../src/test/java/com/constructora/modulos/reportes/infraestructura/CentroReportesJdbcTest.java) cubren las siete categorías, obras homónimas, consumo, filtros, separación de presupuesto, valorización, cobro y saldo, y la paginación y el límite de exportación en un catálogo de 5001 obras.
+- `mvn -o -f sprint-2/pom.xml package`, con JDK 22, caché local de Maven y H2 en memoria. 12 pruebas aprobadas. Las [pruebas JDBC del centro](../../pruebas/junit/com/constructora/modulos/reportes/infraestructura/CentroReportesJdbcTest.java) cubren las siete categorías, obras homónimas, consumo, filtros, separación de presupuesto, valorización, cobro y saldo, y la paginación y el límite de exportación en un catálogo de 5001 obras.
 - `node sprint-2/pruebas/e2e/reportes.cjs`, con Edge y una instancia separada de H2 en memoria. El [flujo de reportes](../../pruebas/e2e/reportes.cjs) verificó el catálogo, las restricciones HTTP de Administrador y Proyectos, los filtros válidos e inválidos, el resultado vacío, la descarga CSV desde la interfaz, la correspondencia de la fila con CSV y la respuesta PDF y Excel desde la API.
 - La candidata pasó el E2E y la conciliación financiera con MySQL 8.0.46 aislado. [Evidencia de cierre](./cierre-sprint-2.md#evidencia-de-la-candidata-2026-11-29)
 - Pendiente verificar la impresión física y el rendimiento con datos representativos. Los expedientes vigentes registran partidas e importes del período. Los conceptos contractuales adicionales requieren que se incorporen al modelo de expedientes antes de mostrarlos en el centro.

@@ -59,7 +59,7 @@ async function probar() {
     await registro.locator('[name=avance]').fill('60');
     await registro.locator('[name=descripcion]').fill('Cimentación parcial');
     await registro.locator('[name=metrado]').fill('15');
-    await registro.locator('[name=evidencia]').setInputFiles('src/main/resources/static/portada-recursos.webp');
+    await registro.locator('[name=evidencia]').setInputFiles('interfaz/imagenes/portada-recursos.webp');
     await registro.getByRole('button', { name: 'Registrar avance' }).click();
     await pagina.locator('#avance-obra-actividad').getByText('60 %').waitFor();
     await pagina.getByRole('button', { name: 'Cronograma' }).click();

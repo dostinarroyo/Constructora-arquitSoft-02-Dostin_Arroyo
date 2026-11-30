@@ -1,0 +1,8 @@
+{
+  "files.exclude": {
+    "sprint-2/coverage": true,
+    "sprint-2/datos": true,
+    "sprint-2/node_modules": true,
+    "sprint-2/target": true
+  }
+}

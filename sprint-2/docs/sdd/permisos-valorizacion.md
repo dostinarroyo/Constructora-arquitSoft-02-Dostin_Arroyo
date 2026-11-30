@@ -8,7 +8,7 @@ Esta especificación describe el cálculo y registro histórico. El nuevo expedi
 
 Solo el rol Finanzas puede calcular, guardar y consultar valorizaciones. El servidor identifica al usuario mediante su sesión y exige un token CSRF en cálculo y guardado. Finanzas consulta el catálogo para elegir la obra y el responsable de Proyectos registra las obras.
 
-[RF16 y matriz de reportes](../../../docs/sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Diseño de valorización](../../../docs/sprint-1/valorizacion/sdd-valorizacion.md)
+[RF16 y matriz de reportes](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Diseño de valorización](../../../sprint-1/valorizacion/sdd-valorizacion.md)
 
 ## Criterios de aceptación
 
@@ -22,10 +22,10 @@ Solo el rol Finanzas puede calcular, guardar y consultar valorizaciones. El serv
 
 | Capa | Trabajo previsto | Punto de partida |
 |---|---|---|
-| Presentación | Mostrar el flujo a Finanzas y enviar la protección CSRF con las escrituras. | [Formulario](../../src/main/resources/static/valorizacion.js) · [OpenAPI](../../src/main/resources/static/openapi.yaml) |
-| Aplicación | Mantener los casos de uso detrás del control de acceso de la API. | [Cálculo](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/caso/CalcularValorizacion.java) · [Guardado y consulta](../../src/main/java/com/constructora/modulos/finanzas/aplicacion/caso/GestionarValorizaciones.java) |
-| Dominio | Conservar la regla de cálculo y verificar el resultado del ejemplo. | [Valorización](../../src/main/java/com/constructora/modulos/finanzas/dominio/Valorizacion.java) |
-| Infraestructura | Autorizar la sesión por rol y proteger la escritura. | [SeguridadWeb](../../src/main/java/com/constructora/modulos/usuariosyroles/infraestructura/SeguridadWeb.java) |
+| Presentación | Mostrar el flujo a Finanzas y enviar la protección CSRF con las escrituras. | [Formulario](../../interfaz/scripts/valorizacion.js) · [OpenAPI](../../interfaz/api/openapi.yaml) |
+| Aplicación | Mantener los casos de uso detrás del control de acceso de la API. | [Cálculo](../../modulos/com/constructora/modulos/finanzas/aplicacion/caso/CalcularValorizacion.java) · [Guardado y consulta](../../modulos/com/constructora/modulos/finanzas/aplicacion/caso/GestionarValorizaciones.java) |
+| Dominio | Conservar la regla de cálculo y verificar el resultado del ejemplo. | [Valorización](../../modulos/com/constructora/modulos/finanzas/dominio/Valorizacion.java) |
+| Infraestructura | Autorizar la sesión por rol y proteger la escritura. | [SeguridadWeb](../../modulos/com/constructora/modulos/usuariosyroles/infraestructura/SeguridadWeb.java) |
 
 ## Tareas técnicas
 
@@ -34,4 +34,4 @@ Solo el rol Finanzas puede calcular, guardar y consultar valorizaciones. El serv
 
 ## Verificación
 
-La [suite Jest del flujo](../../pruebas/jest/valorizacion.test.js) incluye pruebas para las tres operaciones y el caso autorizado de S/ 570. Los resultados de la entrega anterior con credencial Bearer están en el [plan histórico](../../../docs/sprint-1/valorizacion/plan-validacion.md).
+La [suite Jest del flujo](../../pruebas/jest/valorizacion.test.js) incluye pruebas para las tres operaciones y el caso autorizado de S/ 570. Los resultados de la entrega anterior con credencial Bearer están en el [plan histórico](../../../sprint-1/valorizacion/plan-validacion.md).
