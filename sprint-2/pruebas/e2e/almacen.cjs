@@ -19,19 +19,15 @@ async function probar() {
   const crear = (sesion, ruta, datos) => fetch(baseUrl + ruta, {
     method: 'POST', headers: { ...encabezados(sesion), 'Content-Type': 'application/json' }, body: JSON.stringify(datos),
   });
-  const cuentas = {};
-  for (const rol of ['ALMACEN', 'REVISION']) {
-    const usuario = rol.toLowerCase() + '-' + randomUUID();
-    const clave = randomUUID();
-    assert.equal((await crear(admin, '/api/usuarios', { usuario, clave, rol })).status, 201);
-    cuentas[rol] = [usuario, clave];
-  }
+  const usuarioAlmacen = 'almacen-' + randomUUID();
+  const claveAlmacen = randomUUID();
+  assert.equal((await crear(admin, '/api/usuarios', { usuario: usuarioAlmacen, clave: claveAlmacen, rol: 'ALMACEN' })).status, 201);
   const obra = await (await crear(proyectos, '/api/proyectos', { nombre: 'Obra ensayo ' + randomUUID() })).json();
   const actividad = await (await crear(proyectos, '/api/proyectos/' + obra.id + '/actividades', { nombre: 'Cimentación' })).json();
   const navegador = await chromium.launch({ channel: process.env.CONSTRUCTORA_CANAL_NAVEGADOR || (process.platform === 'win32' ? 'msedge' : 'chromium') });
   try {
     const pagina = await navegador.newPage({ viewport: { width: 1440, height: 950 } });
-    await entrar(pagina, ...cuentas.ALMACEN);
+    await entrar(pagina, usuarioAlmacen, claveAlmacen);
     await pagina.getByRole('button', { name: 'Nuevo material' }).click();
     const ficha = pagina.locator('#alta-material');
     const nombre = 'Fierro corrugado de prueba ' + randomUUID().slice(0, 8);
@@ -83,10 +79,9 @@ async function probar() {
     await pagina.setViewportSize({ width: 390, height: 844 });
     assert.equal(await pagina.evaluate(() => document.documentElement.scrollWidth), 390);
     const lectura = await navegador.newPage();
-    await entrar(lectura, ...cuentas.REVISION);
+    await entrar(lectura, 'proyectos', process.env.CONSTRUCTORA_CLAVE_PROYECTOS);
     assert.equal(await lectura.getByRole('button', { name: 'Nuevo material' }).count(), 0);
-    await lectura.getByRole('button', { name: 'Kardex', exact: true }).click();
-    await lectura.locator('#historial-stock').getByText(nombre).first().waitFor();
+    assert.equal(await lectura.getByRole('button', { name: 'Kardex', exact: true }).isVisible(), false);
   } finally { await navegador.close(); }
   console.log('Edge verificó inventario, estados de stock, recepción por actividad, Kardex, CSV, entregas y permisos.');
 }

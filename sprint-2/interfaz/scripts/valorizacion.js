@@ -45,13 +45,12 @@ importarMetrados.addEventListener('click', async () => {
 });
 const salida = document.querySelector('#cerrar-sesion');
 let proteccion;
-let soloRevision = false;
 let cerrandoSesion = false;
 salida.addEventListener('submit', () => { cerrandoSesion = true; });
 window.addEventListener('pageshow', () => { cerrandoSesion = false; });
 const nombresRoles = {
   ADMINISTRADOR: 'Administración', GERENCIA: 'Gerencia', PROYECTOS: 'Proyectos',
-  ALMACEN: 'Almacén', PERSONAL: 'Personal', FINANZAS: 'Finanzas', REVISION: 'Revisión'
+  ALMACEN: 'Almacén', PERSONAL: 'Personal', FINANZAS: 'Finanzas'
 };
 
 async function api(ruta, opciones = {}) {
@@ -116,7 +115,6 @@ function agregarPartida(datos = {}) {
   const fila = document.querySelector('#fila').content.cloneNode(true);
   fila.querySelectorAll('input').forEach(campo => {
     campo.value = datos[campo.name] ?? '';
-    campo.readOnly = soloRevision;
   });
   tabla.append(fila);
   limpiarResultado();
@@ -142,12 +140,10 @@ function mostrarResultado(resultado) {
 function bloquearEdicion(bloqueada) {
   document.querySelectorAll('#valorizacion input, #valorizacion select, #valorizacion button, #consulta input, #consulta button')
     .forEach(control => { control.disabled = bloqueada; });
-  if (soloRevision) selectorObra.disabled = true;
 }
 
 formulario.addEventListener('submit', async evento => {
   evento.preventDefault();
-  if (soloRevision) return;
   const guardando = evento.submitter === guardar;
   limpiarResultado();
   const solicitud = {
@@ -227,14 +223,12 @@ async function prepararSesion() {
     salida.append(campo);
     salida.querySelector('button').disabled = false;
     mostrarCuenta(usuario);
-    soloRevision = usuario.rol === 'REVISION';
     importarMetrados.hidden = usuario.rol !== 'FINANZAS';
-    document.body.classList.toggle('solo-revision', soloRevision);
-    const puedeConsultarObras = soloRevision || ['PROYECTOS', 'GERENCIA'].includes(usuario.rol);
-    const puedeConsultarAlmacen = soloRevision || ['PROYECTOS', 'ALMACEN'].includes(usuario.rol);
-    const puedeConsultarPersonal = soloRevision || ['PROYECTOS', 'PERSONAL'].includes(usuario.rol);
-    const puedeConsultarFinanzas = soloRevision || ['FINANZAS', 'GERENCIA'].includes(usuario.rol);
-    const puedeConsultarMaquinaria = soloRevision || usuario.rol === 'PROYECTOS';
+    const puedeConsultarObras = ['PROYECTOS', 'GERENCIA'].includes(usuario.rol);
+    const puedeConsultarAlmacen = ['PROYECTOS', 'ALMACEN'].includes(usuario.rol);
+    const puedeConsultarPersonal = ['PROYECTOS', 'PERSONAL'].includes(usuario.rol);
+    const puedeConsultarFinanzas = ['FINANZAS', 'GERENCIA'].includes(usuario.rol);
+    const puedeConsultarMaquinaria = usuario.rol === 'PROYECTOS';
     const puedeConsultarReportes = usuario.rol !== 'ADMINISTRADOR';
     if (!puedeConsultarObras) {
       desactivarEnlace('#proyectos');
@@ -245,14 +239,10 @@ async function prepararSesion() {
     if (!puedeConsultarPersonal) desactivarEnlace('#personal');
     if (!puedeConsultarMaquinaria) desactivarEnlace('#maquinaria');
     if (!puedeConsultarReportes) desactivarEnlace('#reportes');
-    const usuarios = soloRevision || usuario.rol === 'ADMINISTRADOR' ? prepararUsuarios() : null;
+    const usuarios = usuario.rol === 'ADMINISTRADOR' ? prepararUsuarios() : null;
     prepararNavegacion(usuario.rol);
     await usuarios;
     if (puedeConsultarFinanzas) {
-      if (soloRevision) {
-        selectorObra.disabled = true;
-        formulario.querySelectorAll('input').forEach(campo => { campo.readOnly = true; });
-      }
       await cargarObras();
       await prepararFinanzasObra(usuario);
     }
@@ -281,7 +271,7 @@ function mostrarCuenta(usuario) {
 }
 
 function prepararNavegacion(rol) {
-  const puedeVerResumen = ['GERENCIA', 'REVISION'].includes(rol);
+  const puedeVerResumen = rol === 'GERENCIA';
   const portada = document.querySelector('.marca-portada');
   const enlaces = [portada, ...document.querySelectorAll('.menu-modulos a')];
   const secciones = document.querySelectorAll('main > section');

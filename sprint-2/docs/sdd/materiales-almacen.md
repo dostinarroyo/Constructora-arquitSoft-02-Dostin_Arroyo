@@ -21,7 +21,7 @@ El stock inicial es cero y las cantidades usan hasta tres decimales. Una salida 
 | CA-03 | Dos salidas simultáneas de 4 con stock 6 solo permiten un egreso. |
 | CA-04 | Almacén registra. Proyectos consulta existencias y recibe 403 en escrituras. |
 | CA-05 | El panel muestra un inventario filtrable por nombre y estado de stock. Al seleccionar un material, muestra su saldo y, para roles autorizados, entradas, salidas y movimientos filtrables por obra y fechas. El saldo corresponde al total actual. |
-| CA-06 | Almacén dispone de accesos directos a entrada, salida y alta de material. Revisión puede consultar el historial y Proyectos conserva el acceso a existencias. |
+| CA-06 | Almacén dispone de accesos directos a entrada, salida y alta de material. Almacén consulta el historial y Proyectos conserva el acceso a existencias. |
 
 ## Plan y tareas por capa
 
@@ -41,7 +41,7 @@ En Edge con H2 local, Revisión consultó cemento con 300 bolsas de salidas y 20
 
 ## Ampliación de inventario y Kardex
 
-Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén mantiene la operación; Proyectos consulta inventario; Revisión consulta Kardex y entregas. Finanzas puede consultar entregas y costos registrados por obra. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+Origen RF05–RF07 y HU07–HU09, con RF14 para los reportes. Almacén registra movimientos y consulta Kardex y entregas. Proyectos consulta el inventario. Finanzas puede consultar entregas y costos registrados por obra. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | Criterio | Verificación |
 |---|---|
@@ -76,7 +76,7 @@ Esta ampliación desarrolla RF05–RF07 y RF14 con los enlaces de origen indicad
 | CA-12 | La cabecera ofrece alta, entrada y salida al rol Almacén. El inventario presenta cuatro indicadores reales, filtros, paginación, iconos y panel lateral con alertas accionables y movimientos recientes. |
 | CA-13 | Las altas muestran que el código se asigna al guardar. Las operaciones muestran el usuario de sesión, unidad y saldo previsto. Una salida requiere confirmación explícita y el servidor sigue validando stock, obra y actividad. |
 | CA-14 | El consumo por obra filtra por fechas inclusivas y devuelve entregas, devoluciones y neto exacto por material y unidad. El resumen lateral utiliza los últimos 30 días de Lima. Los períodos inválidos se rechazan y la interfaz omite porcentajes sin planificación. |
-| CA-15 | Almacén y Revisión consultan el consumo. Proyectos conserva inventario y Finanzas conserva la consulta de entregas autorizada. El historial y las cantidades anteriores sobreviven al reinicio. |
+| CA-15 | Almacén consulta el consumo. Proyectos conserva inventario y Finanzas conserva la consulta de entregas autorizada. El historial y las cantidades anteriores sobreviven al reinicio. |
 
 | Capa | Plan |
 |---|---|

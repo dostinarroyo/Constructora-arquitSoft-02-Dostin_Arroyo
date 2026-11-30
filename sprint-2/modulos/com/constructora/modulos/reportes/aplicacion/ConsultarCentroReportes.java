@@ -31,8 +31,8 @@ public record ConsultarCentroReportes(FuenteCentroReportes fuente) {
 
     public boolean autorizado(Rol rol, Tipo tipo) {
         return switch (rol) {
-            case ADMINISTRADOR -> false;
-            case GERENCIA, REVISION -> true;
+            case ADMINISTRADOR, REVISION -> false;
+            case GERENCIA -> true;
             case PROYECTOS -> tipo != Tipo.VALORIZACIONES;
             case ALMACEN -> tipo == Tipo.MATERIALES;
             case PERSONAL -> tipo == Tipo.PERSONAL;
@@ -44,7 +44,7 @@ public record ConsultarCentroReportes(FuenteCentroReportes fuente) {
 
     private Vista vista(Rol rol, Tipo tipo) {
         return switch (rol) {
-            case GERENCIA, REVISION -> Vista.CONSOLIDADO;
+            case GERENCIA -> Vista.CONSOLIDADO;
             case PROYECTOS -> Vista.COORDINACION;
             case FINANZAS -> tipo == Tipo.MATERIALES ? Vista.FINANCIERA : Vista.DETALLE;
             default -> Vista.DETALLE;

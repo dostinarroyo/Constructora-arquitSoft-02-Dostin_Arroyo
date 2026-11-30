@@ -43,7 +43,7 @@ async function datosApi(ruta, metodo, datos) {
 async function prepararProyectos(rol) {
   puedeEditarObras = rol === 'PROYECTOS';
   configurarActividades(rol);
-  puedeVerValorizaciones = rol === 'REVISION';
+  puedeVerValorizaciones = rol === 'GERENCIA';
   prepararArchivoProyectos(rol);
   try {
     const obras = await datosApi('/api/proyectos/catalogo');

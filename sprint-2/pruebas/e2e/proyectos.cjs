@@ -89,7 +89,7 @@ async function probarArchivo(navegador, pagina) {
   const proyectos = await iniciar('proyectos', process.env.CONSTRUCTORA_CLAVE_PROYECTOS);
   const admin = await iniciar('admin', process.env.CONSTRUCTORA_CLAVE_ADMIN);
   const clave = randomUUID();
-  for (const rol of ['GERENCIA', 'REVISION']) {
+  for (const rol of ['GERENCIA']) {
     const usuario = 'e2e-' + rol.toLowerCase() + '-' + randomUUID();
     const respuesta = await fetch(baseUrl + '/api/usuarios', {
       method: 'POST', headers: { ...encabezados(admin), 'Content-Type': 'application/json' },
@@ -103,18 +103,6 @@ async function probarArchivo(navegador, pagina) {
 async function probarAccesoArchivo(navegador, pagina, proyectos, cuenta) {
   const otraPagina = await navegador.newPage({ viewport: { width: 1440, height: 950 } });
   try {
-    if (cuenta.rol === 'REVISION') {
-      await entrar(otraPagina, cuenta.usuario, cuenta.clave);
-      assert.equal(await otraPagina.locator('#nuevo-proyecto').isVisible(), false);
-      assert.equal(await otraPagina.locator('#historial-archivo').isVisible(), false);
-      assert.equal(await otraPagina.locator('#tabla-proyectos .accion-archivo').count(), 0);
-      const fila = otraPagina.locator('#tabla-proyectos tbody tr').first();
-      await fila.getByRole('button', { name: /^Ver / }).click();
-      await otraPagina.getByRole('link', { name: /Ir a Valorizaciones/ }).click();
-      await otraPagina.waitForURL('**/#finanzas');
-      assert.ok(await otraPagina.locator('#valorizacion [name=proyectoId]').inputValue());
-      return;
-    }
     const marca = 'Archivo E2E ' + randomUUID();
     for (let i = 0; i < 9; i++) {
       const respuesta = await fetch(baseUrl + '/api/proyectos', {

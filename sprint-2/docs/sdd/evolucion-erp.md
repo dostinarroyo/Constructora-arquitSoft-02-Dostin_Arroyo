@@ -2,7 +2,7 @@
 
 ## Estado y alcance
 
-El [alcance integrado](./alcance-proyecto.md) y los [RF01–RF16 del Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) son la línea de base. Revisión dispone de acceso de lectura. Los formularios de registro o modificación aparecen con el rol operativo correspondiente.
+El [alcance integrado](./alcance-proyecto.md) y los [RF01–RF16 del Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) son la línea de base. Los formularios de registro o modificación aparecen con el rol operativo correspondiente.
 
 | Módulo | Capacidad existente | Ampliación solicitada o decisión pendiente |
 |---|---|---|
@@ -13,7 +13,7 @@ El [alcance integrado](./alcance-proyecto.md) y los [RF01–RF16 del Sprint 1](.
 | Maquinaria | Estados operativos y asignación vigente. | Identidad técnica, operador, historial, horas, costos y mantenimiento. |
 | Finanzas | Versiones de presupuesto, gastos y valorizaciones manuales consultables por número. | Partidas contractuales, metrados por período, acumulados, aprobación, pagos y correcciones. |
 | Reportes | Cinco informes CSV y resumen restringido. | Inicio gerencial y gráficos. Los costos separados por recurso y series temporales dependen de sus datos de origen. |
-| Usuarios y roles | Alta, cambio de rol, desactivación y Revisión. | Vista de matriz, modificación de datos de usuario y auditoría según alcance. |
+| Usuarios y roles | Alta, cambio de rol, desactivación y auditoría. | Vista de matriz, modificación de datos de usuario y auditoría según alcance. |
 
 ## Primera entrega
 
@@ -21,9 +21,9 @@ Los criterios de Inicio y navegación de esta primera entrega son históricos. L
 
 | ID | Criterio verificable |
 |---|---|
-| CA-01 | Gerencia y Revisión abren Inicio con indicadores consultados por API, obras en ejecución y gráfico de avance físico. Los demás roles conservan su navegación y la protección del resumen. |
+| CA-01 | Gerencia abre Inicio con indicadores consultados por API, obras en ejecución y gráfico de avance físico. Los demás roles conservan su navegación y la protección del resumen. |
 | CA-02 | La búsqueda de módulos muestra destinos habilitados para la sesión. La barra identifica usuario, rol y vista activa. El diseño usa una cabecera compacta y resulta navegable a 390 px. |
-| CA-03 | Finanzas y Revisión alternan entre Valorizaciones y Presupuestos y gastos. Los permisos de escritura y las operaciones existentes se conservan. |
+| CA-03 | Finanzas alterna entre Valorizaciones y Presupuestos y gastos. Los permisos de escritura y las operaciones existentes se conservan. |
 
 ## Plan por capas
 

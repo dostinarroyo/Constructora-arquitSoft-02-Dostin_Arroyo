@@ -40,7 +40,7 @@ El presupuesto inicial y cada revisión registran un importe no negativo y un mo
 
 RF12–RF13 y la adenda de valorización cubren presupuesto, gasto y cálculo. Las partidas contractuales versionadas, el circuito de revisión, las cobranzas y la integración económica amplían ese alcance. Los registros históricos de cálculo y los presupuestos exclusivamente globales siguen consultables. Solo un presupuesto detallado habilita la nueva valorización contractual.
 
-Finanzas registra versiones contractuales identificadas por motivo, gastos, borradores y pagos. Revisión conserva la consulta y adquiere solo la observación de expedientes pendientes. Gerencia recibe exclusivamente la decisión de aprobar o anular y las lecturas necesarias para decidir, con la misma separación de funciones que el archivo de obras. Las observaciones y anulaciones exigen motivo. Los pagos registrados impiden la anulación hasta disponer de un procedimiento de reversión.
+Finanzas registra versiones contractuales identificadas por motivo, gastos, borradores y pagos. Gerencia puede consultar, observar expedientes pendientes y decidir su aprobación o anulación. Finanzas conserva la subsanación de expedientes observados. Las observaciones y anulaciones exigen motivo. Los pagos registrados impiden la anulación hasta disponer de un procedimiento de reversión.
 
 | Criterio | Resultado observable |
 |---|---|

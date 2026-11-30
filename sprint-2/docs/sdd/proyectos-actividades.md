@@ -50,7 +50,7 @@ En Edge con H2 se verificó el contador de obras y el avance del 46 % para Los C
 
 ## Ampliación de Gestión de actividades
 
-RF03 y RF04, HU05 y HU06. Se mantiene la relación con RF02, RF05, RF09, RF11 y RF14. Proyectos gestiona. Gerencia consulta y resuelve solicitudes de archivo. Revisión consulta. Personal mantiene la lectura del catálogo básico de actividades. Finanzas recibe metrados para preparar una valorización. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+RF03 y RF04, HU05 y HU06. Se mantiene la relación con RF02, RF05, RF09, RF11 y RF14. Proyectos gestiona. Gerencia consulta y resuelve solicitudes de archivo. Personal mantiene la lectura del catálogo básico de actividades. Finanzas recibe metrados para preparar una valorización. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | ID | Criterio verificable |
 |---|---|
@@ -62,7 +62,7 @@ RF03 y RF04, HU05 y HU06. Se mantiene la relación con RF02, RF05, RF09, RF11 y 
 | CA-14 | Finanzas puede cargar al borrador de valorización los incrementos de metrado del período, identificados por partida y unidad. El precio contractual se ingresa en Finanzas. Los costos y relaciones por obra se consultan desde sus módulos. |
 | CA-15 | Los permisos se aplican en API e interfaz. Las operaciones verifican obra, actividad y su vínculo. Las escrituras y sus eventos se guardan en una transacción. |
 
-Una actividad nueva comienza al 0 %. Puede marcarse En ejecución a 0 % para indicar el inicio. Los porcentajes mayores a 0 determinan su avance y 100 % determina su cierre. Atrasada tiene prioridad visual sobre los estados incompletos y cuenta en su grupo operativo para los indicadores. Revisión ve el historial autorizado. Las actividades sin programación se muestran en la tabla y se señalan en el cronograma. Un metrado representa el acumulado por actividad y conserva el vínculo de partida una vez que se registra. Al valorizar se agregan los incrementos por partida y unidad dentro del período.
+Una actividad nueva comienza al 0 %. Puede marcarse En ejecución a 0 % para indicar el inicio. Los porcentajes mayores a 0 determinan su avance y 100 % determina su cierre. Atrasada tiene prioridad visual sobre los estados incompletos y cuenta en su grupo operativo para los indicadores. Gerencia puede consultar el historial. Las actividades sin programación se muestran en la tabla y se señalan en el cronograma. Un metrado representa el acumulado por actividad y conserva el vínculo de partida una vez que se registra. Al valorizar se agregan los incrementos por partida y unidad dentro del período.
 
 Personal conserva la relación directa con la actividad. Los movimientos de materiales, la maquinaria y los costos operativos conservan su relación por obra y se consultan desde el detalle de Proyectos y sus módulos. Los ajustes netos negativos aparecen en la respuesta de partidas y requieren revisión antes de incorporarse a una valorización, cuyo contrato vigente admite metrados no negativos.
 

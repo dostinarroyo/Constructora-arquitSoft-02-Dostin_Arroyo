@@ -1,8 +1,27 @@
 # Administración de usuarios y roles
 
+## Retiro del rol Revisión
+
+**Estado** Implementado y verificado con H2. Gerencia conserva la aprobación y asume la devolución con observaciones.
+
+El catálogo de roles volverá a coincidir con los seis actores operativos del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md). El retiro de Revisión preservará las cuentas históricas y su auditoría. Una cuenta que tenía este rol quedará inactiva hasta que Administración le asigne un rol vigente y la reactive expresamente.
+
+| Criterio | Verificación |
+|---|---|
+| UR-01 | El catálogo y la interfaz ofrecen seis roles. La API rechaza altas o cambios hacia Revisión. |
+| UR-02 | Las cuentas históricas conservan identidad y eventos. Una sesión con el rol retirado deja de autorizar solicitudes. |
+| UR-03 | Gerencia puede devolver expedientes pendientes con observaciones. Los demás roles reciben 403 y Finanzas conserva la subsanación. |
+
+- Dominio y aplicación. Distinguir los roles vigentes del valor histórico y validar la asignación de perfiles.
+- Infraestructura. Desactivar cuentas del rol retirado de forma idempotente y actualizar las reglas de acceso.
+- Presentación. Ajustar la matriz de permisos, la interfaz y OpenAPI.
+- Pruebas. Verificar bloqueo de acceso anterior, conservación de datos y reasignación explícita. Actualizar el recorrido de valorización según la decisión aprobada.
+
+Maven aprobó 15 pruebas JUnit. La [prueba de retiro](../../pruebas/junit/com/constructora/modulos/usuariosyroles/infraestructura/RetiroRevisionTest.java) comprobó que la migración se puede repetir y que conserva la cuenta y su auditoría. En H2 en memoria pasaron 36 pruebas Jest y los ocho recorridos de navegador. Pendiente ejecutar esta migración en MySQL.
+
 ## Administración de usuarios y accesos
 
-Amplía el requisito de gestión de usuarios del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) y conserva la matriz RF14. La consulta básica de Revisión conserva su alcance. Los datos de contacto, el último acceso y la auditoría son exclusivos de Administración.
+Amplía el requisito de gestión de usuarios del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) y conserva la matriz RF14. Los datos de contacto, el último acceso y la auditoría son exclusivos de Administración.
 
 | Criterio | Verificación |
 |---|---|
@@ -29,6 +48,8 @@ Amplía el requisito de gestión de usuarios del [Sprint 1](../../../sprint-1/do
 [Interfaz](../../interfaz/scripts/usuarios.js) · [OpenAPI](../../interfaz/api/openapi.yaml) · [Prueba de Administración](../../pruebas/e2e/usuarios.cjs)
 
 ## Alcance anterior
+
+El acceso de Revisión descrito en el alcance anterior corresponde a la versión previa al retiro del rol.
 
 **Estado** Implementado y verificado con H2 y MySQL.
 

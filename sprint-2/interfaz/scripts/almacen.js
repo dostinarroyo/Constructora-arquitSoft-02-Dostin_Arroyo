@@ -81,7 +81,7 @@ function opcionesStock(campo, opciones) {
 async function prepararAlmacen({ usuario, rol }) {
   usuarioAlmacen = usuario;
   puedeMoverStock = rol === 'ALMACEN';
-  puedeLeerStock = puedeMoverStock || rol === 'REVISION';
+  puedeLeerStock = puedeMoverStock;
   stockNodo('acciones-almacen').hidden = !puedeMoverStock;
   document.querySelectorAll('#almacen [data-mover]').forEach(item => { item.hidden = !puedeMoverStock; });
   document.querySelectorAll('[data-lectura-almacen]').forEach(item => { item.hidden = !puedeLeerStock; });

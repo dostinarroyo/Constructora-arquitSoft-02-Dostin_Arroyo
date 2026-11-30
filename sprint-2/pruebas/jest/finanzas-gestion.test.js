@@ -20,7 +20,7 @@ test('carga el contrato y las ejecuciones una vez, audita la revisión y liquida
     await respuesta(admin,'/api/usuarios','POST',{usuario,clave,rol},201);
     return iniciar(usuario,clave);
   };
-  const [revision,gerencia,almacen,personal]=await Promise.all(['REVISION','GERENCIA','ALMACEN','PERSONAL'].map(crearCuenta));
+  const [gerencia,almacen,personal]=await Promise.all(['GERENCIA','ALMACEN','PERSONAL'].map(crearCuenta));
   const obra=await (await respuesta(proyectos,'/api/proyectos','POST',{nombre:'Finanzas contractuales '+randomUUID()},201)).json();
   const actividades='/api/proyectos/'+obra.id+'/actividades';
   const a=await (await respuesta(proyectos,actividades,'POST',{nombre:'Cimentación',
@@ -50,8 +50,9 @@ test('carga el contrato y las ejecuciones una vez, audita la revisión y liquida
   await respuesta(finanzas,registro+'/pagos','POST',{fecha:'2025-02-10',importe:10,medio:'Transferencia',referencia:randomUUID()},409);
   await respuesta(finanzas,registro+'/enviar','POST',undefined,200);
   await respuesta(finanzas,registro+'/resolver','POST',{accion:'APROBAR'},403);
-  await respuesta(revision,registro+'/observar','POST',{motivo:''},400);
-  await respuesta(revision,registro+'/observar','POST',{motivo:'Aclarar la ejecución'},200);
+  await respuesta(finanzas,registro+'/observar','POST',{motivo:'Sin permiso'},403);
+  await respuesta(gerencia,registro+'/observar','POST',{motivo:''},400);
+  await respuesta(gerencia,registro+'/observar','POST',{motivo:'Aclarar la ejecución'},200);
   await respuesta(finanzas,registro,'PUT',{...periodo,observaciones:'Detalle subsanado'},200);
   await respuesta(finanzas,registro+'/enviar','POST',undefined,200);
   await respuesta(gerencia,registro+'/resolver','POST',{accion:'APROBAR'},200);
@@ -85,22 +86,22 @@ test('carga el contrato y las ejecuciones una vez, audita la revisión y liquida
   const equipo=await (await respuesta(proyectos,'/api/equipos','POST',{nombre:'Equipo financiero',
     estado:'ASIGNADA',proyectoId:obra.id},201)).json();
   await respuesta(proyectos,'/api/equipos/'+equipo.id+'/operaciones','POST',{accion:'UTILIZAR',fecha:hoy,horas:2,costo:30},200);
-  const resumen=await (await respuesta(revision,ruta+'/resumen','GET',undefined,200)).json();
+  const resumen=await (await respuesta(finanzas,ruta+'/resumen','GET',undefined,200)).json();
   expect(resumen).toMatchObject({contractual:482,aprobado:99.41,pendiente:0,costo:78.5});
   expect(resumen.recursos).toEqual(expect.arrayContaining([expect.objectContaining({recurso:'Materiales',total:15}),
     expect.objectContaining({recurso:'Personal',total:20}),expect.objectContaining({recurso:'Maquinaria',total:30})]));
   await respuesta(finanzas,'/api/finanzas/obras/'+obra.id+'/presupuestos','POST',
     {importe:600,motivo:'Presupuesto operativo posterior'},201);
-  const actualizado=await (await respuesta(revision,ruta+'/resumen','GET',undefined,200)).json();
+  const actualizado=await (await respuesta(finanzas,ruta+'/resumen','GET',undefined,200)).json();
   expect(actualizado).toMatchObject({contractual:482,presupuesto:600,aprobado:99.41,pagado:99.41,pendiente:0,costo:78.5});
   const reporte=await (await respuesta(finanzas,'/api/reportes/centro/finanzas?obra='+obra.id,'GET',undefined,200)).json();
   expect(reporte.filas[0].datos.slice(1).map(Number)).toEqual([
     actualizado.contractual,actualizado.presupuesto,actualizado.costo,actualizado.aprobado,actualizado.pagado,actualizado.pendiente
   ]);
-  expect((await respuesta(revision,ruta+'/pagos','GET',undefined,200)).ok).toBe(true);
+  expect((await respuesta(finanzas,ruta+'/pagos','GET',undefined,200)).ok).toBe(true);
   await respuesta(gerencia,ruta+'/resumen','GET',undefined,403);
   await respuesta(proyectos,lista,'GET',undefined,403);
-  const pdf=await respuesta(revision,registro+'/pdf','GET',undefined,200);
+  const pdf=await respuesta(finanzas,registro+'/pdf','GET',undefined,200);
   expect(pdf.headers.get('content-type')).toBe('application/pdf');
   const documento=Buffer.from(await pdf.arrayBuffer()).toString('latin1');
   expect(documento.startsWith('%PDF-1.4')).toBe(true);

@@ -9,10 +9,6 @@ const llamar = (sesion,ruta,method='GET',datos) => fetch(baseUrl+ruta,{
 test('conserva ficha y bitácora y protege asignaciones, mantenimientos y bajas', async () => {
   const [admin,proyectos] = await Promise.all(['admin','proyectos'].map(usuario =>
     iniciar(usuario,process.env['CONSTRUCTORA_CLAVE_'+usuario.toUpperCase()])));
-  const usuario = 'revision-' + randomUUID();
-  const clave = randomUUID();
-  expect((await llamar(admin,'/api/usuarios','POST',{usuario,clave,rol:'REVISION'})).status).toBe(201);
-  const revision = await iniciar(usuario,clave);
   const obras = await Promise.all(['Norte','Sur'].map(nombre =>
     llamar(proyectos,'/api/proyectos','POST',{nombre:'Maquinaria '+nombre+' '+randomUUID()}).then(r=>r.json())));
   const ficha = {tipo:'Compactadora',marca:'Prueba',modelo:'A',capacidad:11,unidad:'t',propiedad:'PROPIA'};
@@ -22,8 +18,8 @@ test('conserva ficha y bitácora y protege asignaciones, mantenimientos y bajas'
   const ruta = '/api/equipos/'+equipo.id;
   const operar = (accion,datos={},sesion=proyectos) => llamar(sesion,ruta+'/operaciones','POST',{accion,...datos});
   expect((await llamar(proyectos,ruta,'PUT',{...equipo,ficha:{...ficha,modelo:'B'}})).status).toBe(200);
-  expect(await (await llamar(revision,ruta)).json()).toMatchObject({ficha:{...ficha,modelo:'B'}});
-  expect((await operar('ASIGNAR',{proyectoId:obras[0].id},revision)).status).toBe(403);
+  expect(await (await llamar(proyectos,ruta)).json()).toMatchObject({ficha:{...ficha,modelo:'B'}});
+  expect((await operar('ASIGNAR',{proyectoId:obras[0].id},admin)).status).toBe(403);
   const simultaneas = await Promise.all(obras.map(({id})=>operar('ASIGNAR',{proyectoId:id})));
   expect(simultaneas.map(r=>r.status).sort()).toEqual([200,409]);
   const asignado = await simultaneas.find(r=>r.ok).json();
@@ -41,7 +37,7 @@ test('conserva ficha y bitácora y protege asignaciones, mantenimientos y bajas'
   expect((await operar('DESACTIVAR')).status).toBe(400);
   expect(await (await operar('DESACTIVAR',{nota:'Retiro definitivo'})).json()).toMatchObject({desactivado:true});
   expect((await operar('ASIGNAR',{proyectoId:obras[0].id})).status).toBe(409);
-  const bitacora = await (await llamar(revision,'/api/equipos/historial')).json();
+  const bitacora = await (await llamar(proyectos,'/api/equipos/historial')).json();
   const eventos = bitacora.filter(e=>e.equipoId===equipo.id);
   expect(eventos.map(e=>e.tipo)).toEqual(['BAJA','CORRECTIVO','PREVENTIVO','UTILIZACION','ASIGNACION']);
   expect(eventos[3]).toMatchObject({proyectoId:asignado.proyectoId,asignacionId:eventos[4].id,fecha,horas:8.25,costo:180.5});

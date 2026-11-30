@@ -33,7 +33,7 @@ Personal registra, modifica y consulta trabajadores con nombres, apellidos, DNI,
 
 ## Ampliación del directorio y control de personal
 
-RF08 y RF09 cubren ficha y asignación. Las vigencias, asistencia y costos son ampliaciones, vinculadas a RF13 y RF14 para consulta de costos operativos por obra. La ficha anterior permanece válida con los campos nuevos opcionales. El código visible se deriva del ID. Personal gestiona fichas, catálogos, asistencia y tarifas. Proyectos conserva la facultad de asignar y finalizar. Revisión consulta directorio y asignaciones con datos limitados. Finanzas consulta únicamente totales por obra, sin datos individuales ni tarifas.
+RF08 y RF09 cubren ficha y asignación. Las vigencias, asistencia y costos son ampliaciones, vinculadas a RF13 y RF14 para consulta de costos operativos por obra. La ficha anterior permanece válida con los campos nuevos opcionales. El código visible se deriva del ID. Personal gestiona fichas, catálogos, asistencia y tarifas. Proyectos conserva la facultad de asignar y finalizar, y consulta el directorio y las asignaciones con datos limitados. Finanzas consulta únicamente totales por obra, sin datos individuales ni tarifas.
 
 | Criterio | Resultado observable |
 |---|---|

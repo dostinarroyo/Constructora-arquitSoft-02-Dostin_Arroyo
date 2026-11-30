@@ -2,7 +2,7 @@
 
 ## Objetivo y actores
 
-Proyectos consulta y actualiza obras sin perder su relación con Actividades, Almacén, Personal, Maquinaria, Finanzas ni Reportes. La línea base corresponde a RF01–RF04, RF14 y HU03–HU06, HU16 del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La [especificación actual](./proyectos-actividades.md) define el cálculo y los roles. Proyectos registra y edita. Gerencia y Revisión consultan.
+Proyectos consulta y actualiza obras sin perder su relación con Actividades, Almacén, Personal, Maquinaria, Finanzas ni Reportes. La línea base corresponde a RF01–RF04, RF14 y HU03–HU06, HU16 del [Sprint 1](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md). La [especificación actual](./proyectos-actividades.md) define el cálculo y los roles. Proyectos registra y edita. Gerencia consulta.
 
 ## Primera etapa
 
@@ -14,7 +14,7 @@ El responsable registra desde un diálogo. El servidor asigna el identificador y
 |---|---|
 | CA-01 | Una obra finalizada aparece en su tarjeta, con el avance del servidor y al filtrar Finalizadas. |
 | CA-02 | Buscar por nombre o identificador y recorrer las páginas ofrece resultados coherentes y un mensaje cuando no hay coincidencias. |
-| CA-03 | Proyectos registra y edita mediante diálogos. Gerencia y Revisión solo abren el detalle. |
+| CA-03 | Proyectos registra y edita mediante diálogos. Gerencia solo abre el detalle. |
 | CA-04 | Ver una obra y abrir Actividades conserva su selección y el avance calculado. |
 | CA-07 | La cabecera muestra la fotografía decorativa en una diagonal y la acción de alta al extremo derecho cuando corresponde. Las cuatro tarjetas y el listado mantienen la jerarquía de la referencia. Cada fila muestra la fotografía de su ficha o un icono de obra. |
 
@@ -33,7 +33,7 @@ Presentación añade la ficha opcional al JSON existente y muestra su informaci�
 
 Este requisito amplía la línea base del Sprint 1. HU17 describe al responsable de Proyectos que solicita archivar una obra para retirarla de la operación con autorización. HU18 describe a Gerencia revisando la solicitud y dejando constancia de su decisión.
 
-| Operación propuesta | Proyectos | Gerencia | Revisión y otros roles |
+| Operación propuesta | Proyectos | Gerencia | Otros roles |
 |---|---|---|---|
 | Solicitar el archivado de una obra vigente | Sí | No | No |
 | Consultar solicitudes | Sus propias solicitudes | Sí | No |
@@ -45,7 +45,7 @@ Bloquean la aprobación una actividad con avance inferior al 100 %, un equipo a�
 
 | Criterio | Caso de verificación |
 |---|---|
-| CA-08 | Proyectos confirma nombre exacto y motivo. Una segunda solicitud pendiente devuelve 409 y Revisión no puede consultar ni solicitar. |
+| CA-08 | Proyectos confirma nombre exacto y motivo. Una segunda solicitud pendiente devuelve 409 y los roles ajenos al flujo no pueden consultar ni solicitar. |
 | CA-09 | Gerencia resuelve con observaciones. El solicitante queda impedido incluso si después cambia a Gerencia. Un rechazo conserva la obra vigente. |
 | CA-10 | La aprobación bloqueada conserva la solicitud pendiente. Tras completar la actividad y liberar el equipo, la aprobación retira la obra del catálogo, mantiene el detalle e impide nuevas escrituras. |
 | CA-11 | El historial registra solicitante, nombre confirmado, motivo, fechas, decisión, autorizador y observaciones. La ficha de dependencias muestra los registros asociados antes de resolver. |
@@ -63,14 +63,14 @@ Los casos de prueba de archivado deben cubrir la ausencia de eliminación direct
 
 ### Ampliación del catálogo y ficha
 
-Origen: RF01–RF04, RF05, RF09, RF11, RF17 y HU03–HU07, HU11, HU13 y HU17. Proyectos registra, edita y solicita archivado. Gerencia consulta y resuelve. Revisión consulta y puede abrir Finanzas según la matriz vigente. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
+Origen: RF01–RF04, RF05, RF09, RF11, RF17 y HU03–HU07, HU11, HU13 y HU17. Proyectos registra, edita y solicita archivado. Gerencia consulta, resuelve y puede abrir Finanzas según la matriz vigente. [Requisitos](../../../sprint-1/docs/01-analisis-de-sistema/03-requisitos-funcionales.md) · [Historias](../../../sprint-1/docs/01-analisis-de-sistema/02-historias-de-usuario.md) · [Actores](../../../sprint-1/docs/01-analisis-de-sistema/01-actores.md)
 
 | Criterio | Caso de verificación |
 |---|---|
 | CA-12 | El catálogo vigente carga en una consulta REST, muestra ubicación y fin estimado, busca por código o nombre, filtra, pagina y cuenta resultados. Los cuatro indicadores usan el catálogo completo. |
 | CA-13 | El alta ofrece Planificado o En ejecución, genera el código a partir del ID y persiste el importe contractual en soles. La edición anterior conserva el importe. Un nombre vigente igual sin distinguir mayúsculas ni espacios exteriores devuelve conflicto, incluso con altas concurrentes. Los duplicados históricos se conservan. |
 | CA-14 | A 0 % se admite indicar inicio de ejecución; con actividades iniciadas la obra está en ejecución y con todas completas finaliza. El promedio pondera por igual las actividades y solo muestra 100 % cuando todas están completas. Los estados históricos incompatibles se interpretan con la misma regla. |
-| CA-15 | La ficha muestra el presupuesto contractual y los conteos de recursos vinculados desde sus fuentes. Revisión puede abrir Valorizaciones con la obra seleccionada si está vigente. El presupuesto contractual es un dato de ficha independiente del presupuesto operativo. |
+| CA-15 | La ficha muestra el presupuesto contractual y los conteos de recursos vinculados desde sus fuentes. Gerencia puede abrir Valorizaciones con la obra seleccionada si está vigente. El presupuesto contractual es un dato de ficha independiente del presupuesto operativo. |
 
 Plan y tareas por capa:
 

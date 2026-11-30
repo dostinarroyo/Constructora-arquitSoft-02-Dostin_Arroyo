@@ -27,9 +27,9 @@ async function probar() {
     assert.equal(respuesta.status, 201);
     obras.push(await respuesta.json());
   }
-  const usuario = 'revision-actividades-' + randomUUID();
+  const usuario = 'gerencia-actividades-' + randomUUID();
   const clave = randomUUID();
-  assert.equal((await crear(admin, '/api/usuarios', { usuario, clave, rol: 'REVISION' })).status, 201);
+  assert.equal((await crear(admin, '/api/usuarios', { usuario, clave, rol: 'GERENCIA' })).status, 201);
   const canal = process.env.CONSTRUCTORA_CANAL_NAVEGADOR || (process.platform === 'win32' ? 'msedge' : 'chromium');
   const navegador = await chromium.launch({ channel: canal });
   try {

@@ -26,7 +26,6 @@ test('solicita, rechaza y archiva sin perder historial ni ampliar permisos', asy
   const proyectos = await iniciar('proyectos', process.env.CONSTRUCTORA_CLAVE_PROYECTOS);
   const finanzas = await iniciar('finanzas', process.env.CONSTRUCTORA_CLAVE_FINANZAS);
   const { sesion: gerencia } = await crearCuenta(admin, 'GERENCIA');
-  const { sesion: revision } = await crearCuenta(admin, 'REVISION');
   const { sesion: almacen } = await crearCuenta(admin, 'ALMACEN');
   const { sesion: personal } = await crearCuenta(admin, 'PERSONAL');
   const nombre = 'Obra para archivo ' + randomUUID();
@@ -35,8 +34,8 @@ test('solicita, rechaza y archiva sin perder historial ni ampliar permisos', asy
   const finanzasObra = '/api/finanzas/obras/' + id;
   const datos = { proyectoId: id, confirmacion: nombre, motivo: 'Cierre de obra de integración.' };
   const aprobar = { decision: 'APROBADA', observaciones: 'Se verificó el cierre.' };
-  expect((await api(revision, solicitudes)).status).toBe(403);
-  expect((await api(revision, solicitudes, 'POST', datos)).status).toBe(403);
+  expect((await api(almacen, solicitudes)).status).toBe(403);
+  expect((await api(almacen, solicitudes, 'POST', datos)).status).toBe(403);
   expect((await api(gerencia, solicitudes, 'POST', datos)).status).toBe(403);
   expect((await api(proyectos, ruta, 'DELETE')).status).toBe(405);
   expect((await api(proyectos, solicitudes, 'POST', { ...datos, confirmacion: nombre + ' ' })).status).toBe(400);
@@ -73,7 +72,7 @@ test('solicita, rechaza y archiva sin perder historial ni ampliar permisos', asy
     actividades: 1, actividadesPendientes: 1, equiposAsignados: 1, presupuestos: 1, gastos: 1, valorizaciones: 1,
     movimientos: 1, asignacionesPersonal: 1,
   });
-  expect(await (await api(revision, ruta + '/recursos')).json())
+  expect(await (await api(gerencia, ruta + '/recursos')).json())
     .toEqual({ movimientos: 1, asignacionesPersonal: 1, equiposAsignados: 1 });
   const siguiente = await (await api(proyectos, solicitudes, 'POST', datos)).json();
   const resolver = () => api(gerencia, solicitudes + '/' + siguiente.id, 'PUT', aprobar);
@@ -88,7 +87,7 @@ test('solicita, rechaza y archiva sin perder historial ni ampliar permisos', asy
     expect.objectContaining({ id: siguiente.id, estado: 'APROBADA', observaciones: aprobar.observaciones }),
   ]));
   expect((await (await api(proyectos, '/api/proyectos')).json()).map(obra => obra.id)).not.toContain(id);
-  expect(await (await api(revision, ruta)).json()).toMatchObject({ archivado: true, avance: 100 });
+  expect(await (await api(gerencia, ruta)).json()).toMatchObject({ archivado: true, avance: 100 });
   expect(await (await api(proyectos, ruta + '/actividades')).json()).toHaveLength(1);
   expect(await (await api(almacen, movimientos)).json()).toHaveLength(2);
   expect(await (await api(proyectos, '/api/personal/asignaciones')).json()).toEqual(

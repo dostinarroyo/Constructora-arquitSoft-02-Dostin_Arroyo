@@ -22,7 +22,7 @@ final class VigenciaSesion extends OncePerRequestFilter {
                                     FilterChain cadena) throws ServletException, IOException {
         var autenticacion = SecurityContextHolder.getContext().getAuthentication();
         if (autenticacion != null && autenticacion.getPrincipal() instanceof UsuarioAutenticado usuario
-                && cuentas.buscar(usuario.getUsername()).filter(cuenta -> cuenta.activa()
+                && cuentas.buscar(usuario.getUsername()).filter(cuenta -> cuenta.habilitada()
                 && cuenta.revision() == usuario.revision()).isEmpty()) {
             var sesion = solicitud.getSession(false);
             if (sesion != null) sesion.invalidate();

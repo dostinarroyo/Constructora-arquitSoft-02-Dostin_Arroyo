@@ -65,7 +65,7 @@ paths:
           content:
             application/json:
               schema: {type: array, items: {$ref: '#/components/schemas/SeguimientoProyecto'}}
-        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia.}
   /api/proyectos/{id}:
     parameters:
       - name: id
@@ -81,7 +81,7 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/SeguimientoProyecto'}
-        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia.}
         "404": {description: Obra inexistente.}
     put:
       summary: Actualizar el nombre, estado y ficha de la obra
@@ -124,7 +124,7 @@ paths:
                   movimientos: {type: integer, format: int64}
                   asignacionesPersonal: {type: integer, format: int64}
                   equiposAsignados: {type: integer, format: int64}
-        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia.}
         "404": {description: Obra inexistente.}
   /api/proyectos/archivo/solicitudes:
     get:
@@ -209,7 +209,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Actividades de la obra.}
-        "403": {description: Se requiere Proyectos, Gerencia, Personal o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia, Personal.}
         "404": {description: Obra inexistente.}
     post:
       summary: Registrar una actividad
@@ -237,7 +237,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Ficha y avance de la actividad.}
-        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia.}
         "404": {description: Actividad inexistente para la obra.}
     put:
       summary: Editar ficha de actividad
@@ -266,7 +266,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Eventos con fecha, actor, valores y evidencias.}
-        "403": {description: Se requiere Proyectos, Gerencia o Revisión.}
+        "403": {description: Se requiere Proyectos, Gerencia.}
         "404": {description: Obra inexistente.}
   /api/proyectos/{obra}/actividades/partidas:
     parameters:
@@ -290,7 +290,7 @@ paths:
                     unidad: {type: string}
                     metradoEjecutado: {type: number}
         "400": {description: Período inválido.}
-        "403": {description: Se requiere Finanzas o Revisión.}
+        "403": {description: Se requiere Finanzas.}
         "404": {description: Obra inexistente.}
   /api/proyectos/{obra}/actividades/{actividad}/archivo:
     parameters: *identificadoresActividad
@@ -579,7 +579,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Catálogo y stock.}
-        "403": {description: Se requiere Almacén, Proyectos o Revisión.}
+        "403": {description: Se requiere Almacén, Proyectos.}
     post:
       summary: Registrar material con stock inicial cero
       security: [{sesion: [], csrf: []}]
@@ -644,7 +644,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Movimientos con saldos, detalle y trazabilidad disponible.}
-        "403": {description: Se requiere Almacén o Revisión.}
+        "403": {description: Se requiere Almacén.}
   /api/materiales/entregas/{obra}:
     parameters:
       - {name: obra, in: path, required: true, schema: {type: integer, format: int64}}
@@ -653,7 +653,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Lista de pares material y movimiento para la obra.}
-        "403": {description: Se requiere Almacén, Finanzas o Revisión.}
+        "403": {description: Se requiere Almacén, Finanzas.}
   /api/materiales/consumo/{obra}:
     get:
       summary: Consultar entregas netas por material y período de operación
@@ -681,7 +681,7 @@ paths:
                     devuelto: {type: number}
                     neto: {type: number}
         "400": {description: Fechas inválidas o período invertido.}
-        "403": {description: Se requiere Almacén o Revisión.}
+        "403": {description: Se requiere Almacén.}
   /api/materiales/{id}/movimientos:
     parameters:
       - name: id
@@ -729,8 +729,8 @@ paths:
       summary: Consultar trabajadores según rol
       security: [{sesion: []}]
       responses:
-        "200": {description: "Personal recibe ficha y remuneración. Proyectos y Revisión reciben una vista sin DNI, contacto, fecha de ingreso ni tarifa."}
-        "403": {description: "Se requiere Personal, Proyectos o Revisión."}
+        "200": {description: "Personal recibe ficha y remuneración. Proyectos recibe una vista sin DNI, contacto, fecha de ingreso ni tarifa."}
+        "403": {description: "Se requiere Personal, Proyectos."}
     post:
       summary: Registrar un trabajador
       security: [{sesion: [], csrf: []}]
@@ -768,7 +768,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: "Asignaciones con nombres de obra y actividad, fechas y motivo de cierre."}
-        "403": {description: "Se requiere Personal, Proyectos o Revisión."}
+        "403": {description: "Se requiere Personal, Proyectos."}
     post:
       summary: Asignar un trabajador activo
       security: [{sesion: [], csrf: []}]
@@ -899,7 +899,7 @@ paths:
       security: [{sesion: []}]
       responses:
         "200": {description: Catálogo de equipos.}
-        "403": {description: Se requiere Proyectos o Revisión.}
+        "403": {description: Se requiere Proyectos.}
     post:
       summary: Registrar equipo
       security: [{sesion: [], csrf: []}]
@@ -950,7 +950,7 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/EventoEquipo'}
-        "403": {description: Se requiere Proyectos o Revisión.}
+        "403": {description: Se requiere Proyectos.}
   /api/equipos/{id}/operaciones:
     post:
       summary: Registrar una operación de maquinaria
@@ -986,7 +986,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas o Revisión."}
+        "403": {description: "Se requiere Finanzas."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/gestion/obras/{obra}/presupuestos:
@@ -998,7 +998,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas o Revisión."}
+        "403": {description: "Se requiere Finanzas."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
     post:
@@ -1026,7 +1026,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas o Revisión."}
+        "403": {description: "Se requiere Finanzas."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
     post:
@@ -1054,7 +1054,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas o Revisión."}
+        "403": {description: "Se requiere Finanzas."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/gestion/obras/{obra}/prevision:
@@ -1079,7 +1079,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas o Revisión."}
+        "403": {description: "Se requiere Finanzas."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/gestion/valorizaciones:
@@ -1091,7 +1091,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "403": {description: "Se requiere Finanzas o Gerencia."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
     post:
@@ -1117,7 +1117,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "403": {description: "Se requiere Finanzas o Gerencia."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
     put:
@@ -1162,7 +1162,7 @@ paths:
       responses:
         "200": {description: Operación completada.}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Revisión."}
+        "403": {description: "Se requiere Gerencia."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/gestion/valorizaciones/{id}/resolver:
@@ -1212,7 +1212,7 @@ paths:
             application/pdf:
               schema: {type: string, format: binary}
         "400": {description: Datos o referencias inválidos.}
-        "403": {description: "Se requiere Finanzas, Revisión o Gerencia."}
+        "403": {description: "Se requiere Finanzas o Gerencia."}
         "404": {description: Expediente inexistente.}
         "409": {description: "Conflicto de estado, saldo o referencia registrada."}
   /api/finanzas/obras/{obra}:

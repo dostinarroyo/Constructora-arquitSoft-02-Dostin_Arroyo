@@ -30,7 +30,7 @@ Proyectos registra, consulta y modifica los equipos por nombre, estado y asignac
 
 ## Ampliación de inventario y operación
 
-RF10 cubre el catálogo y RF11 la asignación por obra. La utilización y el mantenimiento amplían ese alcance. Proyectos conserva la gestión y Revisión conserva la consulta. La baja es lógica y requiere confirmación y motivo. La API conserva el estado `ASIGNADA` y la pantalla lo muestra como «En operación».
+RF10 cubre el catálogo y RF11 la asignación por obra. La utilización y el mantenimiento amplían ese alcance. Proyectos consulta y gestiona el catálogo. La baja es lógica y requiere confirmación y motivo. La API conserva el estado `ASIGNADA` y la pantalla lo muestra como «En operación».
 
 | Criterio | Resultado esperado |
 |---|---|
@@ -38,7 +38,7 @@ RF10 cubre el catálogo y RF11 la asignación por obra. La utilización y el man
 | CA-05 | Un equipo disponible puede asignarse a una obra operable. Otra asignación o un mantenimiento incompatible se rechazan incluso con solicitudes concurrentes. El cierre libera el equipo y conserva el historial. |
 | CA-06 | Durante una asignación se pueden registrar horas positivas y costo en soles. Se valida la jornada y se conserva su vínculo con el equipo y la obra. |
 | CA-07 | El mantenimiento preventivo o correctivo bloquea asignaciones hasta su cierre. La baja lógica conserva los registros y bloquea nuevas operaciones. |
-| CA-08 | Revisión consulta sin botones de escritura y recibe 403 en mutaciones. Los equipos preexistentes conservan estado y obra; las fechas desconocidas de operaciones heredadas quedan vacías. |
+| CA-08 | Las cuentas sin permiso de gestión reciben 403 en mutaciones. Los equipos preexistentes conservan estado y obra; las fechas desconocidas de operaciones heredadas quedan vacías. |
 
 | Capa | Plan |
 |---|---|

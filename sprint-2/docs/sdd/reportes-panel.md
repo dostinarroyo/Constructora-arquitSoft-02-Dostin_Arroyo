@@ -38,7 +38,7 @@ La ampliación de RF14 presenta siete categorías. RF15 conserva el panel gerenc
 
 | Criterio | Resultado observable |
 |---|---|
-| CA-04 | El catálogo muestra solo categorías autorizadas. Gerencia y Revisión conservan datos de personal agregados. Proyectos consulta el presupuesto y los gastos registrados por obra. Finanzas consulta entregas y costos de materiales sin acceso al inventario general. |
+| CA-04 | El catálogo muestra solo categorías autorizadas. Gerencia conserva datos de personal agregados. Proyectos consulta el presupuesto y los gastos registrados por obra. Finanzas consulta entregas y costos de materiales sin acceso al inventario general. |
 | CA-05 | Los filtros se validan en el servidor. Proyectos y Actividades filtran por intersección con fechas de ficha. Los movimientos y jornadas usan fechas operativas. Las valorizaciones filtran por intersección de su período. Los indicadores se calculan sobre el conjunto filtrado. |
 | CA-06 | La API pagina y ordena de forma estable. Los materiales se agrupan por material y unidad y el avance sin metrado o precio registrado se muestra como dato ausente. |
 | CA-07 | Las exportaciones reproducen columnas, filas y totales del filtro. Incluyen obra, período, fecha y usuario. PDF incluye numeración. El límite de exportación es explícito y una exportación demasiado grande solicita filtros adicionales. |

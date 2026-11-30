@@ -14,6 +14,9 @@ async function probar() {
   const usuario = 'cuenta-' + randomUUID().slice(0,8);
   const clave = randomUUID(), nueva = randomUUID();
   const antes = await (await pedir(admin,ruta+'/gestion')).json();
+  assert.equal(antes.roles.length,6);
+  assert.ok(!antes.roles.includes('REVISION'));
+  assert.equal((await pedir(admin,ruta,'POST',{usuario,clave,rol:'REVISION'})).status,400);
   assert.equal((await pedir(proyectos,ruta+'/gestion')).status,403);
   assert.equal((await pedir(proyectos,ruta+'/auditoria')).status,403);
   assert.equal((await pedir(proyectos,ruta+'/admin/clave','PUT',{clave})).status,403);
@@ -31,7 +34,8 @@ async function probar() {
     await modal.locator('[name=usuario]').fill(usuario);
     await modal.locator('[name=nombres]').fill('Cuenta de prueba');
     await modal.locator('[name=correo]').fill(usuario+'@ejemplo.test');
-    await modal.locator('[name=rol]').selectOption('REVISION');
+    assert.equal(await modal.locator('[name=rol] option[value=REVISION]').count(),0);
+    await modal.locator('[name=rol]').selectOption('ALMACEN');
     await modal.locator('[name=clave]').fill(clave);
     await modal.getByRole('button',{name:'Guardar'}).click();
     await pagina.getByText('Cuenta guardada.',{exact:true}).waitFor();
@@ -39,13 +43,14 @@ async function probar() {
     await pagina.locator('#contador-usuarios').filter({hasText:'Mostrando 1–1 de 1 usuarios'}).waitFor();
     const original = await iniciar(usuario,clave);
     assert.equal(original.acceso.headers.get('location'),baseUrl+'/');
-    assert.equal((await pedir(original,ruta)).status,200);
+    assert.equal((await pedir(original,ruta)).status,403);
     assert.equal((await pedir(original,ruta+'/gestion')).status,403);
     const filtrado = await (await pedir(admin,ruta+'/gestion?texto='+usuario)).json();
     assert.equal(filtrado.total,antes.total+1);
     assert.equal(filtrado.filas[0].correo,usuario+'@ejemplo.test');
     assert.ok(filtrado.filas[0].acceso);
-    assert.equal((await pedir(admin,ruta,'POST',{usuario,clave,rol:'REVISION'})).status,409);
+    assert.equal((await pedir(admin,ruta,'POST',{usuario,clave,rol:'ALMACEN'})).status,409);
+    assert.equal((await pedir(admin,ruta+'/'+usuario,'PUT',{rol:'REVISION',activa:true})).status,400);
     assert.equal((await pedir(admin,ruta+'/'+usuario+'/perfil','PUT',{
       rol:'PERSONAL',nombres:'Perfil editado',correo:usuario+'@ejemplo.test'
     })).status,204);

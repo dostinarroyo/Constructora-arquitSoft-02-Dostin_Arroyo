@@ -343,9 +343,9 @@ async function verExpedienteFin(id) {
     if(r.estado==='BORRADOR') acciones.append(finBoton('Enviar a revisión',()=>abrirDecisionFin(id,'ENVIAR')));
     if(cuenta.saldo>0) acciones.append(finBoton('Registrar pago',()=>abrirPagoFin(cuenta)));
   }
-  if(usuarioFin.rol==='REVISION' && r.estado==='PENDIENTE') acciones.append(finBoton('Observar',()=>abrirDecisionFin(id,'OBSERVAR')));
   if(usuarioFin.rol==='GERENCIA') {
-    if(r.estado==='PENDIENTE') acciones.append(finBoton('Aprobar',()=>abrirDecisionFin(id,'APROBAR')));
+    if(r.estado==='PENDIENTE') acciones.append(finBoton('Observar',()=>abrirDecisionFin(id,'OBSERVAR')),
+      finBoton('Aprobar',()=>abrirDecisionFin(id,'APROBAR')));
     if(r.estado!=='ANULADA' && cuenta.pagado===0) acciones.append(finBoton('Anular',()=>abrirDecisionFin(id,'ANULAR')));
   }
   fn('fin-detalle').append(acciones);

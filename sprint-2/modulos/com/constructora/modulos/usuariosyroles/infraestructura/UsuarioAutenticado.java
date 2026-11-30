@@ -8,7 +8,7 @@ final class UsuarioAutenticado extends User {
     private final long revision;
 
     UsuarioAutenticado(Cuenta cuenta) {
-        super(cuenta.usuario(), cuenta.hash(), cuenta.activa(), true, true, true,
+        super(cuenta.usuario(), cuenta.hash(), cuenta.habilitada(), true, true, true,
                 AuthorityUtils.createAuthorityList("ROLE_" + cuenta.rol().name()));
         this.revision = cuenta.revision();
     }

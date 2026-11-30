@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS cuentas (
     revision BIGINT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+UPDATE cuentas SET activa=FALSE, revision=revision+1 WHERE rol='REVISION' AND activa=TRUE;
+
 CREATE TABLE IF NOT EXISTS perfil_cuenta (
     usuario VARCHAR(64) PRIMARY KEY,
     nombres VARCHAR(160),

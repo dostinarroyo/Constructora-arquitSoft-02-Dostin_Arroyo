@@ -4,13 +4,13 @@ const formatoAccesoUsuario = new Intl.DateTimeFormat('es-PE',{dateStyle:'short',
 const fechaAccesoUsuario = fecha => fecha ? formatoAccesoUsuario.format(new Date(fecha)) : 'Sin registro';
 const permisosUsuario = {
   ADMINISTRADOR:['—','—','—','—','—','—','—','Consulta, registro y edición'],
-  GERENCIA:['Consulta y autorización de archivo','Consulta y archivo','—','—','—','Consulta y resolución de expedientes','Consulta consolidada','—'],
+  GERENCIA:['Consulta y autorización de archivo','Consulta y archivo','—','—','—','Consulta, observación y resolución de expedientes','Consulta consolidada','—'],
   PROYECTOS:['Consulta, registro y edición','Consulta, registro y edición','Consulta de materiales','Consulta y gestión de asignaciones','Consulta, registro y edición','Resumen por obra en Reportes','Consulta operativa','—'],
   ALMACEN:['Consulta de catálogo','Consulta por obra','Consulta, registro y edición','—','—','—','Consulta de almacén','—'],
   PERSONAL:['Consulta de catálogo','Consulta por obra','—','Consulta, registro y edición','—','—','Consulta de personal','—'],
-  FINANZAS:['Consulta de catálogo','Consulta de partidas','Consulta de entregas','Consulta de costos','—','Consulta, registro y edición','Consulta financiera','—'],
-  REVISION:['Consulta','Consulta','Consulta','Consulta','Consulta','Consulta y observación','Consulta consolidada','Consulta básica']
+  FINANZAS:['Consulta de catálogo','Consulta de partidas','Consulta de entregas','Consulta de costos','—','Consulta, registro y edición','Consulta financiera','—']
 };
+const nombreRolCuenta = rol => nombresRoles[rol] || 'Rol retirado';
 
 function tablaUsuarios(columnas, filas) {
   const tabla = document.createElement('table');
@@ -46,12 +46,6 @@ async function prepararUsuarios() {
   enlace.textContent = 'Usuarios y roles';
   nodoUsuario('menu-usuarios').replaceChildren(enlace);
   const estado = nodoUsuario('estado-usuarios');
-  if (soloRevision) {
-    const cuentas = await datosApi(rutaUsuarios);
-    nodoUsuario('cuentas').replaceChildren(tablaUsuarios(['Usuario','Rol','Estado'],
-      cuentas.map(c=>[c.usuario,nombresRoles[c.rol],c.activa?'Activo':'Inactivo'])));
-    return;
-  }
   const filtros = nodoUsuario('filtros-usuarios');
   const formulario = nodoUsuario('alta-usuario');
   const dialogo = nodoUsuario('dialogo-usuario');
@@ -79,7 +73,7 @@ async function prepararUsuarios() {
     nodoUsuario('cuentas').replaceChildren(tablaUsuarios(
       ['Usuario','Nombres y apellidos','Correo electrónico','Rol','Estado','Último acceso','Acciones'],
       datos.filas.map(c=>[
-        nombreCuenta(c),c.nombres,c.correo,etiquetaUsuario(nombresRoles[c.rol],'rol-usuario'),
+        nombreCuenta(c),c.nombres,c.correo,etiquetaUsuario(nombreRolCuenta(c.rol),'rol-usuario'),
         etiquetaUsuario(c.activa?'Activo':'Inactivo','estado-cuenta '+(c.activa?'cuenta-activa':'')),
         fechaAccesoUsuario(c.acceso),acciones(c)
       ])));
@@ -105,7 +99,7 @@ async function prepararUsuarios() {
     grupo.append(botonUsuario('eye','Ver',cuenta,()=>abrir('ver',cuenta)),
       botonUsuario('pencil','Editar',cuenta,()=>abrir('editar',cuenta)),
       botonUsuario('key-round','Restablecer contraseña de',cuenta,()=>abrir('clave',cuenta)));
-    if (cuenta.rol!=='ADMINISTRADOR') grupo.append(botonUsuario(cuenta.activa?'lock':'lock-open',
+    if (roles.includes(cuenta.rol) && cuenta.rol!=='ADMINISTRADOR') grupo.append(botonUsuario(cuenta.activa?'lock':'lock-open',
       cuenta.activa?'Desactivar':'Activar',cuenta,()=>cambiarEstado(cuenta).catch(mostrarError)));
     return grupo;
   }
@@ -120,6 +114,7 @@ async function prepararUsuarios() {
     const selector = formulario.elements.rol;
     const rolesFicha = cuenta.rol==='ADMINISTRADOR' ? [cuenta.rol] : roles.filter(r=>r!=='ADMINISTRADOR');
     selector.replaceChildren(new Option('Selecciona un rol',''),...rolesFicha.map(r=>new Option(nombresRoles[r],r)));
+    if (modo==='ver' && !roles.includes(cuenta.rol)) selector.add(new Option(nombreRolCuenta(cuenta.rol),cuenta.rol));
     for (const campo of ['usuario','nombres','correo','rol','clave']) {
       const control = formulario.elements[campo];
       const visible = modo==='clave' ? ['usuario','clave'].includes(campo) : campo!=='clave' || modo==='nuevo';

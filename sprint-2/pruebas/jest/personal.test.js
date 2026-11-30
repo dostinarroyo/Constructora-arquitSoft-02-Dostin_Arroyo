@@ -22,14 +22,14 @@ test('gestiona ficha, catálogo, asignación concurrente, asistencia y costos co
     await crear(admin, '/api/usuarios', {usuario, clave, rol});
     return iniciar(usuario, clave);
   };
-  const [personal, revision] = await Promise.all(['PERSONAL','REVISION'].map(cuenta));
+  const personal = await cuenta('PERSONAL');
   const [obra, otra] = await Promise.all(['Ampliación', 'Traslado'].map(nombre =>
     crear(proyectos,'/api/proyectos',{nombre: nombre + ' ' + randomUUID()})));
   const actividad = await crear(proyectos, '/api/proyectos/' + obra.id + '/actividades', {nombre:'Encofrado'});
   const especialidad = 'Montaje ' + randomUUID();
   expect((await llamar(personal,ruta+'/catalogo','PUT',{tipo:'ESPECIALIDAD',nombre:especialidad,activa:true})).status).toBe(204);
   expect(await (await llamar(personal,ruta+'/catalogo')).json()).toContainEqual({tipo:'ESPECIALIDAD',nombre:especialidad,activa:true});
-  expect((await llamar(revision,ruta+'/catalogo')).status).toBe(403);
+  expect((await llamar(proyectos,ruta+'/catalogo')).status).toBe(403);
   const ficha = {nombres:'Persona',apellidos:'Sintética',dni:String(randomInt(10000000,99999999)),cargo:'Oficial',
     activo:true,celular:'900000000',especialidad,ingreso:fecha,modalidad:'HORA',tarifa:12.25};
   const trabajador = await crear(personal,ruta,ficha);
@@ -37,8 +37,8 @@ test('gestiona ficha, catálogo, asignación concurrente, asistencia y costos co
   const cambio = await llamar(personal,ruta+'/'+trabajador.id,'PUT',editar);
   expect(cambio.status).toBe(200);
   expect(await cambio.json()).toMatchObject(editar);
-  for (const sesion of [proyectos, revision]) {
-    const fichas = await (await llamar(sesion,ruta)).json();
+  {
+    const fichas = await (await llamar(proyectos,ruta)).json();
     const resumen = fichas.find(f=>f.id===trabajador.id);
     for (const clave of ['dni','celular','ingreso','tarifa','modalidad']) expect(resumen).not.toHaveProperty(clave);
   }
@@ -56,11 +56,11 @@ test('gestiona ficha, catálogo, asignación concurrente, asistencia y costos co
   expect((await llamar(personal,ruta+'/asistencia','POST',jornada)).status).toBe(409);
   const costo = ruta+'/costos/'+obra.id+'?desde='+fecha+'&hasta='+fecha;
   expect(await (await llamar(finanzas,costo)).json()).toEqual({proyectoId:obra.id,jornadasPresentes:1,pendientes:0,total:91.88});
-  expect((await llamar(revision,costo)).status).toBe(403);
+  expect((await llamar(proyectos,costo)).status).toBe(403);
   expect((await llamar(finanzas,ruta)).status).toBe(403);
   expect((await llamar(finanzas,ruta+'/asistencia?obra='+obra.id+'&fecha='+fecha)).status).toBe(403);
   const traslado = await crear(personal,asignaciones,{...datos,proyectoId:otra.id,actividadId:null,reemplaza:asignacion.id,motivo:'Traslado'});
-  const historial = await (await llamar(revision,asignaciones)).json();
+  const historial = await (await llamar(proyectos,asignaciones)).json();
   expect(historial.find(a=>a.id===asignacion.id)).toMatchObject({cierre:fecha,motivo:'Traslado'});
   expect((await llamar(proyectos,asignaciones+'/'+traslado.id+'/finalizacion','POST',{motivo:'Fin de obra'})).status).toBe(204);
   expect((await llamar(personal,ruta+'/'+trabajador.id,'PUT',{...editar,activo:false,motivo:'Fin de contrato'})).status).toBe(200);

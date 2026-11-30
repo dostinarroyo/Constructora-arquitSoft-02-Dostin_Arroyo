@@ -52,7 +52,6 @@ test('persiste variante, Kardex, devolución por actividad y costos de referenci
     return iniciar(usuario, clave);
   };
   const almacen = await crearSesion('ALMACEN');
-  const revision = await crearSesion('REVISION');
   const { id: proyectoId } = await (await llamar(proyectos, '/api/proyectos', 'POST', { nombre: 'Materiales ' + randomUUID() })).json();
   const { id: actividadId } = await (await llamar(proyectos, '/api/proyectos/' + proyectoId + '/actividades', 'POST',
     { nombre: 'Cimentación' })).json();
@@ -78,25 +77,25 @@ test('persiste variante, Kardex, devolución por actividad y costos de referenci
   expect((await operar('ENTRADA', 5, 'DEVOLUCION', proyectoId, actividadId)).status).toBe(409);
   expect((await operar('ENTRADA', 1, 'DEVOLUCION', proyectoId, actividadId)).status).toBe(201);
   expect((await operar('ENTRADA', 1, 'AJUSTE', null, null)).status).toBe(400);
-  expect((await operar('ENTRADA', 1, 'AJUSTE', null, null, { documento: 'AJ-01', observaciones: 'Conteo físico' }, revision)).status).toBe(403);
+  expect((await operar('ENTRADA', 1, 'AJUSTE', null, null, { documento: 'AJ-01', observaciones: 'Conteo físico' }, proyectos)).status).toBe(403);
   expect((await llamar(almacen, ruta, 'PUT', { ...variante, unidad: 'kg' })).status).toBe(409);
   expect((await llamar(almacen, ruta + '/archivo', 'POST', { motivo: 'Retirar catálogo' })).status).toBe(409);
   const entregas = await (await llamar(finanzas, '/api/materiales/entregas/' + proyectoId)).json();
   expect(entregas.map(item => item.movimiento.detalle.operacion.motivo)).toEqual(['DEVOLUCION','ENTREGA']);
   const consumo = '/api/materiales/consumo/' + proyectoId;
   const dia = '?desde=2025-06-03&hasta=2025-06-03';
-  for (const sesion of [almacen, revision]) {
-    const respuesta = await llamar(sesion, consumo + dia);
+  {
+    const respuesta = await llamar(almacen, consumo + dia);
     expect(respuesta.status).toBe(200);
     expect(await respuesta.json()).toEqual([{ materialId: material.id, nombre: variante.nombre,
       unidad: 'varillas', entregado: 4, devuelto: 1, neto: 3 }]);
   }
-  expect(await (await llamar(revision, consumo + '?desde=2025-06-04')).json()).toEqual([]);
-  expect((await llamar(revision, consumo + '?desde=2025-06-04&hasta=2025-06-03')).status).toBe(400);
+  expect(await (await llamar(almacen, consumo + '?desde=2025-06-04')).json()).toEqual([]);
+  expect((await llamar(almacen, consumo + '?desde=2025-06-04&hasta=2025-06-03')).status).toBe(400);
   expect((await llamar(proyectos, consumo)).status).toBe(403);
   expect((await llamar(finanzas, consumo)).status).toBe(403);
   expect((await llamar(proyectos, '/api/materiales/kardex')).status).toBe(403);
-  const kardex = await (await llamar(revision, '/api/materiales/kardex')).json();
+  const kardex = await (await llamar(almacen, '/api/materiales/kardex')).json();
   expect(kardex.filter(m => m.materialId === material.id)).toHaveLength(3);
   const vacio = await (await llamar(almacen, '/api/materiales', 'POST', {
     ...variante, ficha: { ...variante.ficha, especificaciones: '¾ pulgada × 9 m' }

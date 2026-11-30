@@ -93,7 +93,7 @@ class RepositorioCuentasJdbc implements RepositorioCuentas {
         }, argumentos.toArray());
         return new Usuarios(jdbc.queryForObject("SELECT COUNT(*) FROM cuentas", Long.class),
                 jdbc.queryForObject("SELECT COUNT(*) FROM cuentas WHERE activa=TRUE", Long.class),
-                filtrados,List.of(Cuenta.Rol.values()),perfiles);
+                filtrados,List.of(Cuenta.Rol.values()).stream().filter(Cuenta.Rol::vigente).toList(),perfiles);
     }
 
     private void guardarPerfil(String usuario, String nombres, String correo) {

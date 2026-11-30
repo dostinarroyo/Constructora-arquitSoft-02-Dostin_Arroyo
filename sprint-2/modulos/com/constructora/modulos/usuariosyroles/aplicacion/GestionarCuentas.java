@@ -53,7 +53,7 @@ public class GestionarCuentas {
 
     public boolean editar(String usuario, Rol rol, String nombres, String correo) {
         validarPerfil(nombres, correo);
-        if (rol == null) throw new IllegalArgumentException("Selecciona un rol.");
+        if (rol == null || !rol.vigente()) throw new IllegalArgumentException("Selecciona un rol vigente.");
         return cuentas.editarPerfil(usuario, rol, nombres, correo);
     }
 
@@ -87,7 +87,7 @@ public class GestionarCuentas {
     }
 
     private void exigirRolOperativo(Rol rol) {
-        if (rol == null || rol == Rol.ADMINISTRADOR) {
+        if (rol == null || !rol.vigente() || rol == Rol.ADMINISTRADOR) {
             throw new IllegalArgumentException("Selecciona un rol operativo.");
         }
     }
