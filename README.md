@@ -106,8 +106,10 @@ desde `sprint-2/` con las tres cuentas iniciales configuradas y
 `CONSTRUCTORA_URL` apuntando a esa instancia. Jest mide JavaScript propio en
 `coverage/`. Los recorridos Playwright usan Edge en Windows o Chromium en Linux.
 `mvn test` ejecuta JUnit y genera el informe JaCoCo en `target/site/jacoco/`.
-GitHub Actions configura una matriz H2/MySQL y conserva informes, artefactos
-y el resultado de la [colección Postman](sprint-2/pruebas/postman/constructorasys.postman_collection.json).
+GitHub Actions ejecuta JUnit, Jest, los nueve recorridos Playwright, la
+[colección Postman](sprint-2/pruebas/postman/constructorasys.postman_collection.json)
+y tres escenarios breves de k6 en H2 y MySQL. La pestaña **Summary** muestra
+los resultados por motor. Los informes y logs quedan en **Artifacts**.
 
 Con k6 instalado y una instancia de prueba local activa, ejecutar desde
 `sprint-2/` en PowerShell:

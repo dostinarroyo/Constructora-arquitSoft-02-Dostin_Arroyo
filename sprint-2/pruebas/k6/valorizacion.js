@@ -7,6 +7,7 @@ const url = __ENV.CONSTRUCTORA_URL || 'http://127.0.0.1:8080';
 const tramo = __ENV.CONSTRUCTORA_TRAMO || '30s';
 
 export const options = {
+  thresholds: { checks: ['rate==1'], http_req_failed: ['rate==0'] },
   stages: [
     { duration: tramo, target: Math.min(10, maximo) },
     { duration: tramo, target: Math.min(50, maximo) },

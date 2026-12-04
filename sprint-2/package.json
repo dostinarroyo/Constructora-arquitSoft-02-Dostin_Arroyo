@@ -11,7 +11,8 @@
     "test:e2e:finanzas": "node pruebas/e2e/finanzas.cjs",
     "test:e2e:reportes": "node pruebas/e2e/reportes.cjs",
     "test:e2e:usuarios": "node pruebas/e2e/usuarios.cjs",
-    "test:e2e": "npm run test:e2e:proyectos && npm run test:e2e:actividades && npm run test:e2e:almacen && npm run test:e2e:personal && npm run test:e2e:maquinaria && npm run test:e2e:finanzas && npm run test:e2e:reportes && npm run test:e2e:usuarios"
+    "test:e2e:menu": "node pruebas/e2e/menu.cjs",
+    "test:e2e": "npm run test:e2e:proyectos && npm run test:e2e:actividades && npm run test:e2e:almacen && npm run test:e2e:personal && npm run test:e2e:maquinaria && npm run test:e2e:finanzas && npm run test:e2e:reportes && npm run test:e2e:usuarios && npm run test:e2e:menu"
   },
   "jest": {
     "testMatch": ["<rootDir>/pruebas/jest/**/*.test.js"],

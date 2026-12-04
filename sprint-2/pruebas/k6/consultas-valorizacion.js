@@ -8,7 +8,9 @@ const segundos = Number(__ENV.CONSTRUCTORA_CONSULTAS_SEGUNDOS || 20);
 function escritura(sesion) {
   return { ...sesion, headers: { ...sesion.headers, 'Content-Type': 'application/json' }, timeout: '5s' };
 }
-const niveles = [10, 50, 100];
+const niveles = __ENV.CONSTRUCTORA_CONSULTAS_VUS
+  ? [Number(__ENV.CONSTRUCTORA_CONSULTAS_VUS)]
+  : [10, 50, 100];
 
 export const options = {
   scenarios: Object.fromEntries(niveles.map((vus, indice) => [

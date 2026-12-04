@@ -41,18 +41,27 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: sprint-2/package-lock.json
-      - run: mvn -B package
+      - name: Empaquetar y ejecutar JUnit
+        id: junit
+        run: mvn -B package
       - run: npm ci
       - run: npx playwright-core install --with-deps chromium
-      - name: Verificar la API y generar cobertura
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '1.0.0'
+      - name: Verificar la API, el navegador y los escenarios k6
         env:
           BASE: ${{ matrix.base }}
           MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
           CONSTRUCTORA_URL: http://127.0.0.1:8080
+          CONSTRUCTORA_CARGA_AISLADA: '1'
         run: |
           export CONSTRUCTORA_CLAVE_FINANZAS="$(openssl rand -hex 32)"
           export CONSTRUCTORA_CLAVE_PROYECTOS="$(openssl rand -hex 32)"
           export CONSTRUCTORA_CLAVE_ADMIN="$(openssl rand -hex 32)"
+          for clave in "$CONSTRUCTORA_CLAVE_FINANZAS" "$CONSTRUCTORA_CLAVE_PROYECTOS" "$CONSTRUCTORA_CLAVE_ADMIN"; do
+            echo "::add-mask::$clave"
+          done
           argumentos=(--spring.datasource.url=jdbc:h2:mem:constructorasys_ci)
           if [[ "$BASE" == mysql ]]; then
             export CONSTRUCTORA_DB_URL="jdbc:mysql://127.0.0.1:$MYSQL_PORT/constructorasys_ci?allowPublicKeyRetrieval=true&sslMode=DISABLED"
@@ -67,12 +76,61 @@ jobs:
             cat target/servidor.log
             exit 1
           fi
-          npm test
-          npm run test:e2e
-          npm exec --yes --package newman@6.2.1 -- newman run pruebas/postman/constructorasys.postman_collection.json \
+          mkdir -p target/resultados-ci
+          estado=0
+          ejecutar() {
+            local suite="$1"
+            shift
+            echo "::group::$suite"
+            if "$@" 2>&1 | tee "target/resultados-ci/$suite.log"; then
+              printf '| %s | Aprobada |\n' "$suite" >> target/resultados-ci/resumen.md
+            else
+              printf '| %s | Fallida |\n' "$suite" >> target/resultados-ci/resumen.md
+              estado=1
+            fi
+            echo "::endgroup::"
+          }
+          set -o pipefail
+          ejecutar Jest npm test -- --verbose --json --outputFile=target/resultados-ci/jest.json
+          for recorrido in proyectos actividades almacen personal maquinaria finanzas reportes usuarios menu; do
+            ejecutar "Playwright-$recorrido" npm run "test:e2e:$recorrido"
+          done
+          ejecutar Postman npm exec --yes --package newman@6.2.1 -- newman run pruebas/postman/constructorasys.postman_collection.json \
             --ignore-redirects --env-var "baseUrl=$CONSTRUCTORA_URL" --env-var "clave=$CONSTRUCTORA_CLAVE_PROYECTOS" \
             --reporters cli,junit --reporter-junit-export target/newman.xml
+          ejecutar k6-valorizacion env CONSTRUCTORA_VUS=2 CONSTRUCTORA_TRAMO=1s \
+            k6 run --summary-export target/resultados-ci/k6-valorizacion.json pruebas/k6/valorizacion.js
+          ejecutar k6-consultas env CONSTRUCTORA_CONSULTAS_SEGUNDOS=3 CONSTRUCTORA_CONSULTAS_VUS=2 \
+            k6 run --summary-export target/resultados-ci/k6-consultas.json pruebas/k6/consultas-valorizacion.js
+          ejecutar k6-centro env CONSTRUCTORA_VUS=10 CONSTRUCTORA_TRAMO=5s \
+            k6 run --summary-export target/resultados-ci/k6-centro.json pruebas/k6/centro-integrado.js
+          exit "$estado"
+      - name: Publicar resumen de pruebas
+        if: always()
+        env:
+          BASE: ${{ matrix.base }}
+          JUNIT: ${{ steps.junit.outcome }}
+        run: |
+          case "$JUNIT" in
+            success) resultado=Aprobada ;;
+            failure) resultado=Fallida ;;
+            *) resultado='Sin ejecutar' ;;
+          esac
+          {
+            printf '## Pruebas con %s\n\n' "$BASE"
+            printf '| Suite o escenario | Resultado |\n| --- | --- |\n'
+            printf '| JUnit (Maven) | %s |\n' "$resultado"
+            if [[ -s target/resultados-ci/resumen.md ]]; then
+              cat target/resultados-ci/resumen.md
+            else
+              for suite in Jest Playwright Postman k6-valorizacion k6-consultas k6-centro; do
+                printf '| %s | Sin ejecutar |\n' "$suite"
+              done
+            fi
+            printf '\nLos informes y logs disponibles están en el artefacto resultados-%s.\n' "$BASE"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Identificar el JAR
+        if: always() && steps.junit.outcome == 'success'
         run: |
           cp target/constructorasys-0.1.0-SNAPSHOT.jar "target/constructorasys-${GITHUB_SHA}.jar"
           sha256sum "target/constructorasys-${GITHUB_SHA}.jar" > target/constructorasys.sha256
@@ -85,5 +143,6 @@ jobs:
             sprint-2/target/surefire-reports/
             sprint-2/target/site/jacoco/
             sprint-2/target/newman.xml
+            sprint-2/target/resultados-ci/
             sprint-2/target/constructorasys-${{ github.sha }}.jar
             sprint-2/target/constructorasys.sha256

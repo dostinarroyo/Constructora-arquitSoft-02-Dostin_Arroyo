@@ -40,6 +40,8 @@ Cada retrospectiva describe el comportamiento observado en el código y señala 
 
 ## Entrega del Sprint 2
 
+- [Evidencia de pruebas en GitHub Actions](./pruebas-github-actions.md).
+
 - [Guion de demostración y estado de cierre](./cierre-sprint-2.md).
 
 ## Entrega del Sprint 3
