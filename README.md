@@ -108,8 +108,9 @@ desde `sprint-2/` con las tres cuentas iniciales configuradas y
 `mvn test` ejecuta JUnit y genera el informe JaCoCo en `target/site/jacoco/`.
 GitHub Actions ejecuta JUnit, Jest, los nueve recorridos Playwright, la
 [colección Postman](sprint-2/pruebas/postman/constructorasys.postman_collection.json)
-y tres escenarios breves de k6 en H2 y MySQL. La pestaña **Summary** muestra
-los resultados por motor. Los informes y logs quedan en **Artifacts**.
+y tres escenarios breves de k6. **All jobs** muestra JUnit en su propio
+trabajo y las demás suites por separado para H2 y MySQL. **Summary** muestra
+los resultados y **Artifacts** contiene los informes y logs.
 
 Con k6 instalado y una instancia de prueba local activa, ejecutar desde
 `sprint-2/` en PowerShell:
