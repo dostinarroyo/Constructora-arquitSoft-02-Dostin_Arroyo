@@ -41,3 +41,8 @@ Cada retrospectiva describe el comportamiento observado en el código y señala 
 ## Entrega del Sprint 2
 
 - [Guion de demostración y estado de cierre](./cierre-sprint-2.md).
+
+## Entrega del Sprint 3
+
+- [Despliegue en Railway y evidencia para la defensa](./despliegue-sprint-3.md).
+- [Obras y cuentas de demostración de valorizaciones](./demo-valorizacion.md).
